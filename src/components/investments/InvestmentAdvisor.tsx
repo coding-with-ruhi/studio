@@ -56,7 +56,7 @@ export function InvestmentAdvisor() {
         console.error("Error getting recommendations:", error);
         toast({
             title: "Error",
-            description: "Failed to get investment recommendations. Please try again.",
+            description: "Failed to get investment recommendations. The AI model might be unavailable. Please try again later.",
             variant: "destructive",
         });
     } finally {

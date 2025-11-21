@@ -35,10 +35,10 @@ export type InvestmentRecommendationsInput = z.infer<
 const InvestmentRecommendationsOutputSchema = z.object({
   recommendedCompanies: z
     .array(z.string())
-    .describe('A list of recommended Indian companies for micro-investing.'),
+    .describe('A list of 2-3 recommended Indian companies for micro-investing.'),
   recommendedMutualFunds: z
     .array(z.string())
-    .describe('A list of recommended Indian mutual funds for small SIPs.'),
+    .describe('A list of 2-3 recommended Indian mutual funds for small SIPs.'),
   recommendationRationale: z
     .string()
     .describe(
@@ -59,7 +59,7 @@ const investmentRecommendationsPrompt = ai.definePrompt({
   name: 'investmentRecommendationsPrompt',
   input: {schema: InvestmentRecommendationsInputSchema},
   output: {schema: InvestmentRecommendationsOutputSchema},
-  prompt: `You are an expert financial advisor for Indian students who use online brokerage apps like Groww, Upstox, and Angel One. Your recommendations should be suitable for micro-investing and small SIPs available on these platforms.
+  prompt: `You are an expert financial advisor for Indian students who use online brokerage apps like Groww, Upstox, and Angel One. Your recommendations must be suitable for micro-investing and small SIPs available on these platforms.
 
 Analyze the student's financial profile:
 - Monthly Pocket Money: ₹{{{monthlyPocketMoney}}}
@@ -68,15 +68,15 @@ Analyze the student's financial profile:
 {{#if investmentPreferences}}
 - Stated Investment Preferences: {{{investmentPreferences}}}
 {{else}}
-- Stated Investment Preferences: None given.
+- Stated Investment Preferences: None provided.
 {{/if}}
 
-Based on this, provide:
-1.  A list of 2-3 recommended Indian companies for micro-investing (fractional shares).
+Based on this, you must provide:
+1.  A list of 2-3 recommended Indian companies for micro-investing (stocks).
 2.  A list of 2-3 recommended Indian mutual funds suitable for small Systematic Investment Plans (SIPs).
-3.  A brief, clear rationale explaining why these recommendations fit the student's profile and are suitable for platforms like Groww, Upstox, or Angel One.
+3.  A brief, clear rationale explaining why these recommendations fit the student's profile, risk appetite, and are suitable for platforms like Groww, Upstox, or Angel One.
 
-Focus on options that are popular and accessible for students with limited capital. Ensure the company and fund names are accurate and commonly available on the specified platforms.
+Focus on options that are popular, well-known, and accessible for students with limited capital. Ensure the company and fund names are accurate and commonly available on the specified platforms.
 `,
 });
 
@@ -88,6 +88,9 @@ const investmentRecommendationsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await investmentRecommendationsPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error("The AI model failed to return recommendations. Please try again.");
+    }
+    return output;
   }
 );
