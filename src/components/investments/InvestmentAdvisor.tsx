@@ -46,7 +46,7 @@ export function InvestmentAdvisor() {
         monthlyPocketMoney: monthlyPocketMoney,
         amountInvestedThisMonth: monthlyPocketMoney * 0.3, // Assuming this is pre-calculated
         riskAppetite: values.riskAppetite,
-        investmentPreferences: values.investmentPreferences
+        investmentPreferences: values.investmentPreferences || undefined
     };
 
     try {
