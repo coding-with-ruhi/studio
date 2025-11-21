@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "student-avatar-small",
+      "description": "Small student avatar for header",
+      "imageUrl": "https://images.unsplash.com/photo-1644904105846-095e45fca990?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHVkZW50JTIwYXZhdGFyfGVufDB8fHx8MTc2MzcwNDczOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student avatar"
+    },
+    {
+      "id": "student-avatar-large",
+      "description": "Large student avatar for profile page",
+      "imageUrl": "https://images.unsplash.com/photo-1729824186568-be656d0eecf9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdHVkZW50JTIwYXZhdGFyfGVufDB8fHx8MTc2MzcwNDczOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student avatar"
+    }
+  ]
 }
