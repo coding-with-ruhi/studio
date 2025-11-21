@@ -4,7 +4,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { InvestmentAdvisor } from "@/components/investments/InvestmentAdvisor";
 import { InvestmentOpportunities } from "@/components/investments/InvestmentOpportunities";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, ArrowUpRight, ArrowDownRight, Building2, Landmark } from "lucide-react";
+import { DollarSign, Building2, Landmark } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const portfolio = {
@@ -17,13 +17,6 @@ const portfolio = {
     { name: "Nifty 50 Index Fund", value: 7500, gain: 350, type: "mf" },
   ]
 };
-
-const topMovers = [
-  { name: "Zomato", change: 5.2, isUp: true, type: "stock" },
-  { name: "Paytm (One97)", change: -3.1, isUp: false, type: "stock" },
-  { name: "Parag Parikh Flexi Cap", change: 1.8, isUp: true, type: "mf" },
-  { name: "Quant Small Cap Fund", change: 2.5, isUp: true, type: "mf" },
-]
 
 export default function InvestmentsPage() {
 
