@@ -42,8 +42,7 @@ export default function DashboardPage() {
   
   const investedAmount = monthlyPocketMoney * 0.3;
   const expensesAmount = monthlyPocketMoney * 0.7;
-  // Mock spent amount
-  const [spentAmount, setSpentAmount] = useState(1200);
+  const spentAmount = monthlyPocketMoney * 0.4; // Make spent amount dynamic
 
   return (
     <AppLayout>
