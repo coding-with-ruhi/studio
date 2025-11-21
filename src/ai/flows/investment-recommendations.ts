@@ -65,7 +65,7 @@ Analyze the student's financial profile:
 - Monthly Pocket Money: ₹{{{monthlyPocketMoney}}}
 - Amount Already Invested This Month: ₹{{{amountInvestedThisMonth}}}
 - Risk Appetite: {{{riskAppetite}}}
-{{#if investmentPreferences}}- Stated Investment Preferences: {{{investmentPreferences}}}{{/if}}
+- Stated Investment Preferences: {{{investmentPreferences_formatted}}}
 
 Based on this, you must provide:
 1.  A list of 2-3 recommended Indian companies for micro-investing (stocks).
@@ -83,7 +83,10 @@ const investmentRecommendationsFlow = ai.defineFlow(
     outputSchema: InvestmentRecommendationsOutputSchema,
   },
   async input => {
-    const {output} = await investmentRecommendationsPrompt(input);
+    const {output} = await investmentRecommendationsPrompt({
+      ...input,
+      investmentPreferences_formatted: input.investmentPreferences || "None provided",
+    });
     if (!output) {
       throw new Error("The AI model failed to return recommendations. Please try again.");
     }
