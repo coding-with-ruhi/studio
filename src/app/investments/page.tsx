@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { InvestmentAdvisor } from "@/components/investments/InvestmentAdvisor";
 import { InvestmentOpportunities } from "@/components/investments/InvestmentOpportunities";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { DollarSign, ArrowUpRight, ArrowDownRight, PieChart, Landmark, Building2, Search } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DollarSign, ArrowUpRight, ArrowDownRight, Building2, Landmark } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
 
 const portfolio = {
   totalValue: 15500,
@@ -33,12 +30,12 @@ export default function InvestmentsPage() {
   return (
     <AppLayout>
       <Tabs defaultValue="overview">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
                 <h1 className="text-2xl font-bold font-headline">Investment Hub</h1>
                 <p className="text-muted-foreground">Your personal CFO for smart micro-investing.</p>
             </div>
-            <TabsList>
+            <TabsList className="self-start sm:self-center">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="advisor">AI Advisor</TabsTrigger>
             </TabsList>
@@ -81,55 +78,6 @@ export default function InvestmentsPage() {
             </div>
             
             <InvestmentOpportunities />
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>My Investments</CardTitle>
-                        <CardDescription>Your current portfolio holdings.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        {portfolio.investments.map(inv => (
-                            <div key={inv.name} className="flex items-center">
-                                <div className="p-3 bg-muted rounded-full mr-4">
-                                    {inv.type === 'stock' ? <Building2 className="w-5 h-5"/> : <Landmark className="w-5 h-5"/>}
-                                </div>
-                                <div className="flex-1">
-                                    <p className="font-semibold">{inv.name}</p>
-                                    <p className="text-sm text-muted-foreground">Value: ₹{inv.value.toLocaleString('en-IN')}</p>
-                                </div>
-                                <div className={`text-right font-medium ${inv.gain >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                                    <p>{inv.gain >= 0 ? '+' : ''}₹{inv.gain.toLocaleString('en-IN')}</p>
-                                    <p className="text-xs">({(inv.gain / (inv.value - inv.gain) * 100).toFixed(2)}%)</p>
-                                </div>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Top Movers</CardTitle>
-                        <CardDescription>Popular stocks and funds among students.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                         {topMovers.map(mover => (
-                            <div key={mover.name} className="flex items-center">
-                                <div className="p-3 bg-muted rounded-full mr-4">
-                                     {mover.type === 'stock' ? <Building2 className="w-5 h-5"/> : <Landmark className="w-5 h-5"/>}
-                                </div>
-                                <div className="flex-1">
-                                    <p className="font-semibold">{mover.name}</p>
-                                    <p className="text-sm text-muted-foreground">{mover.type === 'stock' ? 'Stock' : 'Mutual Fund'}</p>
-                                </div>
-                                <div className={`flex items-center font-medium ${mover.isUp ? 'text-green-500' : 'text-red-500'}`}>
-                                    {mover.isUp ? <ArrowUpRight className="h-4 w-4 mr-1"/> : <ArrowDownRight className="h-4 w-4 mr-1"/>}
-                                    {mover.change.toFixed(2)}%
-                                </div>
-                            </div>
-                        ))}
-                    </CardContent>
-                </Card>
-            </div>
 
         </TabsContent>
         <TabsContent value="advisor">
