@@ -23,10 +23,10 @@ const InvestmentRecommendationsInputSchema = z.object({
     .describe('The risk appetite of the student.'),
   investmentPreferences: z
     .string()
+    .optional()
     .describe(
       'Any specific investment preferences of the student, e.g., specific sectors or types of companies.'
-    )
-    .optional(),
+    ),
 });
 export type InvestmentRecommendationsInput = z.infer<
   typeof InvestmentRecommendationsInputSchema
@@ -64,7 +64,9 @@ const investmentRecommendationsPrompt = ai.definePrompt({
 Monthly Pocket Money: {{{monthlyPocketMoney}}}
 Amount Invested This Month: {{{amountInvestedThisMonth}}}
 Risk Appetite: {{{riskAppetite}}}
+{{#if investmentPreferences}}
 Investment Preferences: {{{investmentPreferences}}}
+{{/if}}
 
 Provide a brief rationale for your recommendations.
 `,
