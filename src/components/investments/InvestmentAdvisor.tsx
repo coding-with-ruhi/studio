@@ -27,8 +27,8 @@ export function InvestmentAdvisor() {
 
   useEffect(() => {
     // Ensure localStorage is accessed only on the client side
-    const storedPocketMoney = Number(localStorage.getItem('monthlyPocketMoney') || '0');
-    setMonthlyPocketMoney(storedPocketMoney);
+    const storedPocketMoney = localStorage.getItem('monthlyPocketMoney') || '0';
+    setMonthlyPocketMoney(Number(storedPocketMoney));
   }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -47,11 +47,14 @@ export function InvestmentAdvisor() {
         monthlyPocketMoney: monthlyPocketMoney,
         amountInvestedThisMonth: monthlyPocketMoney * 0.3, // Example calculation
         riskAppetite: values.riskAppetite,
-        investmentPreferences: values.investmentPreferences || undefined
+        investmentPreferences: values.investmentPreferences || undefined,
     };
 
     try {
         const result = await getInvestmentRecommendations(input);
+        if (!result || !result.recommendedCompanies || !result.recommendedMutualFunds) {
+          throw new Error("The AI model returned an invalid response.");
+        }
         setRecommendations(result);
     } catch (error) {
         console.error("Error getting recommendations:", error);
