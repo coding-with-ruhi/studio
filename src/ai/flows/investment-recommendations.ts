@@ -59,16 +59,24 @@ const investmentRecommendationsPrompt = ai.definePrompt({
   name: 'investmentRecommendationsPrompt',
   input: {schema: InvestmentRecommendationsInputSchema},
   output: {schema: InvestmentRecommendationsOutputSchema},
-  prompt: `You are an expert financial advisor for Indian students. Given their monthly pocket money, risk appetite, existing investments, and preferences, recommend suitable Indian companies for micro-investing and Indian mutual funds for small SIPs.
+  prompt: `You are an expert financial advisor for Indian students who use online brokerage apps like Groww, Upstox, and Angel One. Your recommendations should be suitable for micro-investing and small SIPs available on these platforms.
 
-Monthly Pocket Money: {{{monthlyPocketMoney}}}
-Amount Invested This Month: {{{amountInvestedThisMonth}}}
-Risk Appetite: {{{riskAppetite}}}
+Analyze the student's financial profile:
+- Monthly Pocket Money: ₹{{{monthlyPocketMoney}}}
+- Amount Already Invested This Month: ₹{{{amountInvestedThisMonth}}}
+- Risk Appetite: {{{riskAppetite}}}
 {{#if investmentPreferences}}
-Investment Preferences: {{{investmentPreferences}}}
+- Stated Investment Preferences: {{{investmentPreferences}}}
+{{else}}
+- Stated Investment Preferences: None given.
 {{/if}}
 
-Provide a brief rationale for your recommendations.
+Based on this, provide:
+1.  A list of 2-3 recommended Indian companies for micro-investing (fractional shares).
+2.  A list of 2-3 recommended Indian mutual funds suitable for small Systematic Investment Plans (SIPs).
+3.  A brief, clear rationale explaining why these recommendations fit the student's profile and are suitable for platforms like Groww, Upstox, or Angel One.
+
+Focus on options that are popular and accessible for students with limited capital.
 `,
 });
 
