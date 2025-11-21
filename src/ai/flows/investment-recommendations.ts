@@ -76,7 +76,7 @@ Based on this, provide:
 2.  A list of 2-3 recommended Indian mutual funds suitable for small Systematic Investment Plans (SIPs).
 3.  A brief, clear rationale explaining why these recommendations fit the student's profile and are suitable for platforms like Groww, Upstox, or Angel One.
 
-Focus on options that are popular and accessible for students with limited capital.
+Focus on options that are popular and accessible for students with limited capital. Ensure the company and fund names are accurate and commonly available on the specified platforms.
 `,
 });
 
