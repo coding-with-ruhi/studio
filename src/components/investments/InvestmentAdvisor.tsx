@@ -26,7 +26,8 @@ export function InvestmentAdvisor() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const storedPocketMoney = Number(localStorage.getItem('monthlyPocketMoney') || '5000');
+    // Ensure localStorage is accessed only on the client side
+    const storedPocketMoney = Number(localStorage.getItem('monthlyPocketMoney') || '0');
     setMonthlyPocketMoney(storedPocketMoney);
   }, []);
 
@@ -44,7 +45,7 @@ export function InvestmentAdvisor() {
 
     const input = {
         monthlyPocketMoney: monthlyPocketMoney,
-        amountInvestedThisMonth: monthlyPocketMoney * 0.3, // Assuming this is pre-calculated
+        amountInvestedThisMonth: monthlyPocketMoney * 0.3, // Example calculation
         riskAppetite: values.riskAppetite,
         investmentPreferences: values.investmentPreferences || undefined
     };
