@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { InvestmentAdvisor } from "@/components/investments/InvestmentAdvisor";
+import { InvestmentOpportunities } from "@/components/investments/InvestmentOpportunities";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { DollarSign, ArrowUpRight, ArrowDownRight, PieChart, Landmark, Building2, Search } from "lucide-react";
@@ -78,6 +79,9 @@ export default function InvestmentsPage() {
                     </CardContent>
                 </Card>
             </div>
+            
+            <InvestmentOpportunities />
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                  <Card>
                     <CardHeader>
