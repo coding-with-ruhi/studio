@@ -65,11 +65,7 @@ Analyze the student's financial profile:
 - Monthly Pocket Money: ₹{{{monthlyPocketMoney}}}
 - Amount Already Invested This Month: ₹{{{amountInvestedThisMonth}}}
 - Risk Appetite: {{{riskAppetite}}}
-{{#if investmentPreferences}}
-- Stated Investment Preferences: {{{investmentPreferences}}}
-{{else}}
-- Stated Investment Preferences: None provided.
-{{/if}}
+{{#if investmentPreferences}}- Stated Investment Preferences: {{{investmentPreferences}}}{{/if}}
 
 Based on this, you must provide:
 1.  A list of 2-3 recommended Indian companies for micro-investing (stocks).
