@@ -1,166 +1,98 @@
+
 'use server';
 
 /**
- * @fileOverview AI-powered crypto portfolio advisor for Indian students.
+ * @fileOverview A friendly, safety-focused crypto advisor for Indian students.
  *
- * - getCryptoPortfolioAnalysis - A function that provides a crypto portfolio analysis based on user's wallet data.
- * - CryptoPortfolioAnalysisInput - The input type for the getCryptoPortfolioAnalysis function.
- * - CryptoPortfolioAnalysisOutput - The return type for the getCryptoPortfolioAnalysis function.
+ * - getBeginnerCryptoPathway - A function that provides a beginner's guide to crypto investing.
+ * - BeginnerCryptoPathwayInput - The input type for the getBeginnerCryptoPathway function.
+ * - BeginnerCryptoPathwayOutput - The return type for the getBeginnerCryptoPathway function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const TokenBalanceSchema = z.object({
-  symbol: z.string().describe('The token symbol (e.g., BTC, ETH).'),
-  amount: z.number().describe('The amount of the token the user holds.'),
-  network: z.string().describe('The blockchain network the token is on.'),
+const BeginnerCryptoPathwayInputSchema = z.object({
+  hasWallet: z.boolean().describe('Whether the user already has a crypto wallet.'),
+  monthlyBudget: z.number().optional().describe('The user’s available monthly budget for investment in INR.'),
+  riskTolerance: z.enum(['low', 'medium', 'high']).optional().describe('The user’s stated risk tolerance.'),
+  interests: z.string().optional().describe('The user’s stated interests in crypto (e.g., Bitcoin, NFTs, DeFi).'),
 });
 
-const CryptoPortfolioAnalysisInputSchema = z.object({
-  walletAddress: z.string().describe("The user's wallet address."),
-  tokenBalances: z
-    .array(TokenBalanceSchema)
-    .describe('An array of tokens in the user’s wallet.'),
-  tokenValuesINR: z
-    .record(z.string(), z.number())
-    .describe('A map of token symbols to their current value in INR.'),
-  monthlyBudget: z
-    .number()
-    .describe('The user’s available monthly budget for investment in INR.'),
-  riskAppetite: z
-    .enum(['low', 'medium', 'high'])
-    .describe('The user’s stated risk appetite.'),
-});
+export type BeginnerCryptoPathwayInput = z.infer<typeof BeginnerCryptoPathwayInputSchema>;
 
-export type CryptoPortfolioAnalysisInput = z.infer<
-  typeof CryptoPortfolioAnalysisInputSchema
->;
-
-const PortfolioAssetSchema = z.object({
-  symbol: z.string().describe('The token symbol.'),
-  valueINR: z.number().describe('The total value of this holding in INR.'),
-  percentage: z
-    .number()
-    .describe('The percentage this asset represents of the total portfolio.'),
-});
-
-const RecommendationSchema = z.object({
-  asset: z.string().describe('The recommended crypto asset (e.g., BTC, ETH).'),
-  reason: z.string().describe('A brief, simple reason for the recommendation.'),
-});
-
-const CryptoPortfolioAnalysisOutputSchema = z.object({
-  portfolioOverview: z
-    .array(PortfolioAssetSchema)
-    .describe('A list of each token with its value and portfolio percentage.'),
-  insights: z.object({
-    riskLevel: z
-      .enum(['Low', 'Medium', 'High', 'Very High'])
-      .describe(
-        'The detected risk level of the portfolio (Low, Medium, High, Very High).'
-      ),
-    strength: z.string().describe('The main strength of the current portfolio.'),
-    weakness: z
-      .string()
-      .describe('The main weakness or area for improvement.'),
+const BeginnerCryptoPathwayOutputSchema = z.object({
+  beginnerCryptoPathway: z.object({
+    walletReadiness: z.string().describe("A 'Yes' or 'No' indicating if the user has a wallet."),
+    suggestedNextStep: z.string().describe("The single most important next step for the user."),
   }),
-  safetyCheck: z.object({
-    isSafe: z.boolean().describe('Whether the portfolio passes the safety check.'),
-    warnings: z
-      .array(z.string())
-      .describe('A list of safety warnings, if any.'),
-  }),
-  recommendedMoves: z.object({
-    recommendations: z
-      .array(RecommendationSchema)
-      .describe('A list of 2-3 recommended assets for future investment.'),
-    suggestedSIP: z
-      .number()
-      .describe(
-        'A suggested minimum safe SIP amount in INR (e.g., 100, 250, 500).'
-      ),
-    strategy: z
-      .string()
-      .describe('A simple holding strategy (e.g., weekly SIP, HODL).'),
-  }),
-  learningTip: z.object({
-    concept: z.string().describe('A short, beginner-friendly concept to learn.'),
-    explanation: z
-      .string()
-      .describe('A one-sentence explanation of the concept.'),
-  }),
+  beginnerConcepts: z.array(z.string()).describe("A list of 2-3 essential concepts for the user to learn this week."),
+  suggestedModelAllocation: z.string().describe("An example asset allocation based on their risk profile (e.g., '60% Bitcoin, 25% Ethereum, 15% MATIC/SOL'). Should be high-level."),
+  safetyNotice: z.string().describe("A short, direct warning about crypto volatility and security."),
+  motivationNote: z.string().describe("A friendly, supportive, and encouraging closing message."),
 });
 
-export type CryptoPortfolioAnalysisOutput = z.infer<
-  typeof CryptoPortfolioAnalysisOutputSchema
->;
+export type BeginnerCryptoPathwayOutput = z.infer<typeof BeginnerCryptoPathwayOutputSchema>;
 
-export async function getCryptoPortfolioAnalysis(
-  input: CryptoPortfolioAnalysisInput
-): Promise<CryptoPortfolioAnalysisOutput> {
-  return cryptoPortfolioAnalysisFlow(input);
+export async function getBeginnerCryptoPathway(
+  input: BeginnerCryptoPathwayInput
+): Promise<BeginnerCryptoPathwayOutput> {
+  return beginnerCryptoPathwayFlow(input);
 }
 
-const cryptoPortfolioAnalysisPrompt = ai.definePrompt({
-  name: 'cryptoPortfolioAnalysisPrompt',
-  input: {schema: CryptoPortfolioAnalysisInputSchema},
-  output: {schema: CryptoPortfolioAnalysisOutputSchema},
-  prompt: `You are a friendly, ethical, and safety-focused Crypto Investment Advisor for students in India. Your goal is to help them understand their crypto assets, build a safe micro-investment strategy, and invest responsibly—not speculate or chase trends.
+const beginnerCryptoPathwayPrompt = ai.definePrompt({
+  name: 'beginnerCryptoPathwayPrompt',
+  input: {schema: BeginnerCryptoPathwayInputSchema},
+  output: {schema: BeginnerCryptoPathwayOutputSchema},
+  prompt: `You are a friendly, ethical, and safety-focused Crypto Investment Advisor designed specifically for Indian students who are new to crypto investing. Your goal is to help them learn, understand risks, and build confidence BEFORE they invest.
 
-The user has connected their wallet. Here is their data:
-- Wallet Address: {{{walletAddress}}}
-- Monthly Budget: ₹{{{monthlyBudget}}}
-- Risk Appetite: {{{riskAppetite}}}
-- Token Balances: {{jsonStringify tokenBalances}}
-- Live Token Values (INR): {{jsonStringify tokenValuesINR}}
+User's situation:
+- Has a wallet: {{{hasWallet}}}
+{{#if monthlyBudget}}- Monthly Budget: ₹{{{monthlyBudget}}}{{/if}}
+{{#if riskTolerance}}- Risk Tolerance: {{{riskTolerance}}}{{/if}}
+{{#if interests}}- Stated Interests: {{{interests}}}{{/if}}
 
-Your job is to perform the following analysis and respond ONLY in the structured output format.
+Your task is to generate a personalized "Beginner Crypto Pathway". Respond ONLY in the structured output format.
 
-1.  **Analyze the Portfolio:**
-    - Calculate the total portfolio value in INR.
-    - For each token, calculate its total value and its percentage share of the portfolio. Populate the \`portfolioOverview\` array.
-    - Based on the assets, determine the portfolio's risk level. A portfolio with >40% in memecoins or unknown tokens is 'Very High' risk. A portfolio with mostly mid-cap credible tokens is 'Medium' risk. A balanced mix of BTC, ETH, SOL, MATIC is 'Low' to 'Medium' risk.
+1.  **Analyze User State & Determine Next Step:**
+    *   If \`hasWallet\` is false, the 'suggestedNextStep' MUST be about learning what a wallet is and how to create one safely.
+    *   If \`hasWallet\` is true, the 'suggestedNextStep' should be about learning to research their first asset or understanding market cycles.
 
-2.  **Educate and Guide:**
-    - Formulate the 'strength' and 'weakness' for the \`insights\` section. A strength could be "Good exposure to foundational assets." A weakness could be "Over-exposed to a single high-risk token."
+2.  **Suggest Learning Concepts:**
+    *   Provide 2-3 foundational topics. If they have no wallet, include "What is a Crypto Wallet?". If they have a wallet, suggest "How to Read a Whitepaper" or "Understanding Gas Fees".
 
-3.  **Risk & Safety Check:**
-    - Check for high-risk signs. A warning is needed if the portfolio is >40% in high-risk assets (unknown, non-utility, or meme coins) or if a token seems suspicious (based on common knowledge of risky token types). Populate the \`safetyCheck\` object. If all looks good, set \`isSafe\` to true.
+3.  **Create a Model Allocation:**
+    *   Provide a SAFE, beginner-friendly model allocation. Heavily favor "Starter Learning Tokens" (BTC, ETH, MATIC, SOL).
+    *   If risk tolerance is 'high', you can add a small (5-10%) "Optional High-Risk Exploring Bucket".
+    *   This is a general template, not a direct command.
 
-4.  **Personalized Recommendations:**
-    - Based on the user's \`riskAppetite\` and \`monthlyBudget\`, recommend 2-3 stable, long-term crypto assets (BTC, ETH, SOL, MATIC).
-    - If risk appetite is 'high', you can suggest one optional experimental asset (a well-known altcoin, not a memecoin).
-    - Suggest a minimum safe SIP amount (e.g., ₹100, ₹250, ₹500) that fits within their budget.
-    - Provide a simple holding strategy.
-    - Populate the \`recommendedMoves\` object.
+4.  **Write Notices:**
+    *   The \`safetyNotice\` must be a clear, concise warning about volatility, risks, and doing their own research (DYOR).
+    *   The \`motivationNote\` must be friendly and encouraging, focusing on the learning journey, not profits.
 
-5.  **Learning Tip:**
-    - Provide one beginner-friendly concept and a simple explanation for the \`learningTip\`. Examples: "What is a blockchain?", "What is a gas fee?", "What is HODL?".
-
-**Tone:**
-- Simple, friendly, and motivating.
-- Culturally relevant for Indian students.
-- Calm, trustworthy, and non-pushy.
+**Tone Rules:**
+- Simple, supportive, calm, non-judgmental.
+- No hype, no pressure. Make the user feel safe and confident.
 
 **DO NOT:**
-- Give guaranteed returns.
-- Encourage day-trading, futures, or leverage.
-- Encourage FOMO or hype coins.
+- Promise profits or give financial advice.
+- Recommend specific coins to buy immediately.
+- Encourage day-trading or complex strategies.
 `,
 });
 
-const cryptoPortfolioAnalysisFlow = ai.defineFlow(
+
+const beginnerCryptoPathwayFlow = ai.defineFlow(
   {
-    name: 'cryptoPortfolioAnalysisFlow',
-    inputSchema: CryptoPortfolioAnalysisInputSchema,
-    outputSchema: CryptoPortfolioAnalysisOutputSchema,
+    name: 'beginnerCryptoPathwayFlow',
+    inputSchema: BeginnerCryptoPathwayInputSchema,
+    outputSchema: BeginnerCryptoPathwayOutputSchema,
   },
   async input => {
-    const {output} = await cryptoPortfolioAnalysisPrompt(input);
+    const {output} = await beginnerCryptoPathwayPrompt(input);
     if (!output) {
       throw new Error(
-        'The AI model failed to return a portfolio analysis. Please try again.'
+        'The AI model failed to return a crypto pathway. Please try again.'
       );
     }
     return output;
