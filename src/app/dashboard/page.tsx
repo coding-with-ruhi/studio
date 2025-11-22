@@ -29,11 +29,16 @@ export default function DashboardPage() {
   const [transactions, setTransactions] = usePersistentState<Transaction[]>('transactions', []);
 
   useEffect(() => {
-    const hasSetPocketMoney = localStorage.getItem('hasSetPocketMoney');
-    if (!hasSetPocketMoney) {
-      setIsModalOpen(true);
-    }
+    // This effect should only run on the client after hydration
+    const timer = setTimeout(() => {
+        const hasSetPocketMoney = localStorage.getItem('hasSetPocketMoney');
+        if (!hasSetPocketMoney) {
+          setIsModalOpen(true);
+        }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
+
 
   useEffect(() => {
     // Sync input field with state whenever it changes
@@ -72,24 +77,22 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">₹{monthlyPocketMoney.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
-            <p className="text-xs text-muted-foreground">This month's budget</p>
+            <p className="text-xs text-muted-foreground">This month's total budget</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Spent</CardTitle>
-            <TrendingDown className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Available for Expenses</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{spentAmount.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
-             <p className={`text-xs ${expenseAllocation > 0 ? (spentAmount > expenseAllocation ? 'text-destructive' : 'text-muted-foreground') : 'text-muted-foreground'}`}>
-                {expenseAllocation > 0 ? ((spentAmount / expenseAllocation) * 100).toFixed(0) : 0}% of expense budget
-            </p>
+            <div className="text-2xl font-bold">₹{expenseAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+             <p className="text-xs text-muted-foreground">70% of your total budget</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">For Investment</CardTitle>
+            <CardTitle className="text-sm font-medium">Allocated for Investment</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -100,57 +103,70 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card className="bg-green-900/20 border-green-500/30">
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                    <span className="flex items-center gap-2"><TrendingDown /> Expense Tracker</span>
+                    <span className="text-lg font-bold text-muted-foreground">Budget: ₹{expenseAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="space-y-2">
+                    <Progress value={expenseAllocation > 0 ? (spentAmount / expenseAllocation) * 100 : 0} className="h-3" />
+                    <div className="flex justify-between items-center text-sm font-medium">
+                        <span className="text-muted-foreground">Spent: <span className="text-foreground">₹{spentAmount.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></span>
+                        <span className={`text-muted-foreground ${remainingBudget < 0 ? 'text-destructive' : ''}`}>Remaining: <span className="text-foreground">₹{remainingBudget.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></span>
+                    </div>
+                </div>
+                 <Button variant="outline" className="w-full" asChild>
+                    <Link href="/expenses">Manage Expenses <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
+            </CardContent>
+        </Card>
+         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center justify-between text-green-300">
-                <span className="flex items-center gap-2"><TrendingUp /> Investment (30%)</span>
-                <span className="text-lg font-bold">₹{investmentAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
+            <CardTitle className="flex items-center justify-between">
+                <span className="flex items-center gap-2"><TrendingUp /> Investment Zone</span>
+                 <span className="text-lg font-bold text-muted-foreground">Pot: ₹{investmentAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-green-200/80 mb-4">
-              Your investment allocation is ready. Explore mutual funds and SIPs in the Investment tab.
+            <p className="text-muted-foreground mb-4">
+              Your investment allocation is ready. Explore mutual funds and SIPs with our AI Advisor.
             </p>
-            <Button variant="ghost" className="text-green-300 hover:bg-green-900/50 hover:text-green-200" asChild>
-                <Link href="/investments">Ready to Invest <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            <Button className="w-full" asChild>
+                <Link href="/investments">Explore Investments <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
           </CardContent>
-        </Card>
-        <Card className="bg-red-900/20 border-red-500/30">
-             <CardHeader>
-                <CardTitle className="flex items-center justify-between text-red-300">
-                    <span className="flex items-center gap-2"><DollarSign /> Expenses (70%)</span>
-                    <span className="text-lg font-bold">₹{expenseAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-                <div className="flex justify-between items-center text-sm">
-                    <span className="text-red-200/80">Spent</span>
-                    <span className="font-medium text-red-100">₹{spentAmount.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
-                </div>
-                 <Progress value={expenseAllocation > 0 ? (spentAmount / expenseAllocation) * 100 : 0} className="h-2 bg-red-500/20 [&>div]:bg-red-400" />
-                <div className="flex justify-between items-center text-sm">
-                    <span className="text-red-200/80">Remaining</span>
-                    <span className={`font-medium ${remainingBudget < 0 ? 'text-destructive-foreground' : 'text-red-100'}`}>
-                        ₹{remainingBudget.toLocaleString('en-IN', {maximumFractionDigits: 0})}
-                    </span>
-                </div>
-            </CardContent>
         </Card>
       </div>
 
        <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Expense Categories</CardTitle>
-            <CardDescription>Track your spending across different categories</CardDescription>
+            <CardTitle>Recent Transactions</CardTitle>
+            <CardDescription>Your latest recorded expenses.</CardDescription>
           </div>
-          <Button asChild>
-            <Link href="/expenses">+ Add Expense</Link>
+          <Button asChild variant="secondary">
+            <Link href="/expenses">View All</Link>
           </Button>
         </CardHeader>
         <CardContent>
-           <p className="text-sm text-muted-foreground">Expense category breakdown will be shown here.</p>
+           {transactions.length > 0 ? (
+            <div className="space-y-3">
+              {transactions.slice(0,3).map(t => (
+                <div key={t.id} className="flex justify-between items-center">
+                  <div>
+                    <p className="font-medium">{t.name}</p>
+                    <p className="text-sm text-muted-foreground">{t.category}</p>
+                  </div>
+                  <p className="font-medium text-lg">- ₹{t.amount.toLocaleString('en-IN')}</p>
+                </div>
+              ))}
+            </div>
+           ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">You haven't added any expenses this month.</p>
+           )}
         </CardContent>
       </Card>
 
@@ -180,4 +196,5 @@ export default function DashboardPage() {
       </Dialog>
     </AppLayout>
   );
-}
+
+    

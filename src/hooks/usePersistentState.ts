@@ -1,76 +1,75 @@
 "use client";
 
-import { useState, useEffect, useCallback, SetStateAction, Dispatch } from 'react';
+import { useState, useEffect, SetStateAction, Dispatch } from 'react';
 
-// A simple event emitter to notify other tabs/windows
-const broadcastChannel = (typeof window !== 'undefined') && new BroadcastChannel('app_state_channel');
+const broadcastChannel =
+  typeof window !== "undefined" ? new BroadcastChannel("app_state_channel") : null;
 
-export function usePersistentState<T>(key: string, defaultValue: T): [T, Dispatch<SetStateAction<T>>] {
-    const [state, setState] = useState<T>(() => {
-        if (typeof window === 'undefined') {
-            return defaultValue;
-        }
-        try {
-            const storedValue = window.localStorage.getItem(key);
-            return storedValue ? JSON.parse(storedValue) : defaultValue;
-        } catch (error) {
-            console.error(`Error reading localStorage key “${key}”:`, error);
-            return defaultValue;
-        }
-    });
+export function usePersistentState<T>(
+  key: string,
+  defaultValue: T
+): [T, Dispatch<SetStateAction<T>>] {
+  const [state, setState] = useState<T>(defaultValue);
+  const [loaded, setLoaded] = useState(false);
 
-    // This effect runs when the state changes and updates localStorage
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            try {
-                const valueToStore = JSON.stringify(state);
-                window.localStorage.setItem(key, valueToStore);
-                // Notify other tabs
-                broadcastChannel && broadcastChannel.postMessage({ key, newValue: valueToStore });
-            } catch (error) {
-                console.error(`Error setting localStorage key “${key}”:`, error);
-            }
-        }
-    }, [key, state]);
+  // Load from localStorage AFTER hydration
+  useEffect(() => {
+    if (typeof window === "undefined") return;
 
-    // This effect listens for changes from other tabs/windows
-    useEffect(() => {
-        const handleMessage = (event: MessageEvent) => {
-            if (event.data && event.data.key === key) {
-                try {
-                    setState(JSON.parse(event.data.newValue));
-                } catch (error) {
-                     console.error(`Error parsing broadcasted value for key “${key}”:`, error);
-                }
-            }
-        };
+    try {
+      const storedValue = window.localStorage.getItem(key);
+      if (storedValue !== null) {
+        setState(JSON.parse(storedValue));
+      }
+    } catch (error) {
+      console.error(`Error reading localStorage key "${key}":`, error);
+    }
 
-        broadcastChannel && broadcastChannel.addEventListener('message', handleMessage);
+    setLoaded(true);
+  }, [key]);
 
-        return () => {
-            broadcastChannel && broadcastChannel.removeEventListener('message', handleMessage);
-        };
-    }, [key]);
+  // Save to localStorage ONLY after initial load
+  useEffect(() => {
+    if (!loaded) return; // prevent hydration mismatch
 
-    // This effect listens for direct storage changes (e.g., from dev tools or other windows)
-    useEffect(() => {
-        const handleStorageChange = (event: StorageEvent) => {
-            if (event.key === key && event.newValue !== null) {
-                 try {
-                    setState(JSON.parse(event.newValue));
-                 } catch (error) {
-                    console.error(`Error parsing storage event value for key “${key}”:`, error);
-                 }
-            }
-        };
-
-        window.addEventListener('storage', handleStorageChange);
-
-        return () => {
-            window.removeEventListener('storage', handleStorageChange);
-        };
-    }, [key]);
+    try {
+      const valueToStore = JSON.stringify(state);
+      window.localStorage.setItem(key, valueToStore);
+      broadcastChannel?.postMessage({ key, newValue: valueToStore });
+    } catch (error) {
+      console.error(`Error setting localStorage key "${key}":`, error);
+    }
+  }, [key, state, loaded]);
 
 
-    return [state, setState];
+  // Listen to changes from other tabs
+  useEffect(() => {
+    if (!broadcastChannel) return;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data && event.data.key === key) {
+        setState(JSON.parse(event.data.newValue));
+      }
+    };
+
+    broadcastChannel.addEventListener("message", handleMessage);
+
+    return () => {
+      broadcastChannel.removeEventListener("message", handleMessage);
+    };
+  }, [key]);
+
+  // Listen for direct changes (Chrome devtools / other tabs)
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === key && event.newValue !== null) {
+        setState(JSON.parse(event.newValue));
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, [key]);
+
+  return [state, setState];
 }
