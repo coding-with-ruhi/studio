@@ -3,140 +3,165 @@
 /**
  * @fileOverview AI-powered crypto portfolio advisor for Indian students.
  *
- * - getCryptoRecommendations - A function that provides a crypto portfolio based on user's budget, risk, and duration.
- * - CryptoRecommendationsInput - The input type for the getCryptoRecommendations function.
- * - CryptoRecommendationsOutput - The return type for the getCryptoRecommendations function.
+ * - getCryptoPortfolioAnalysis - A function that provides a crypto portfolio analysis based on user's wallet data.
+ * - CryptoPortfolioAnalysisInput - The input type for the getCryptoPortfolioAnalysis function.
+ * - CryptoPortfolioAnalysisOutput - The return type for the getCryptoPortfolioAnalysis function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const CryptoRecommendationsInputSchema = z.object({
-  investmentBudget: z
+const TokenBalanceSchema = z.object({
+  symbol: z.string().describe('The token symbol (e.g., BTC, ETH).'),
+  amount: z.number().describe('The amount of the token the user holds.'),
+  network: z.string().describe('The blockchain network the token is on.'),
+});
+
+const CryptoPortfolioAnalysisInputSchema = z.object({
+  walletAddress: z.string().describe("The user's wallet address."),
+  tokenBalances: z
+    .array(TokenBalanceSchema)
+    .describe('An array of tokens in the user’s wallet.'),
+  tokenValuesINR: z
+    .record(z.string(), z.number())
+    .describe('A map of token symbols to their current value in INR.'),
+  monthlyBudget: z
     .number()
-    .describe('The total investment budget in INR.'),
-  riskLevel: z
-    .enum(['Low', 'Medium', 'High'])
-    .describe('The user’s risk level (Low / Medium / High).'),
-  investmentDuration: z
-    .enum(['Short-term', 'Mid-term', 'Long-term'])
-    .describe(
-      'The investment duration (Short-term: 3–6 months / Mid-term: 6–18 months / Long-term: 2+ years).'
-    ),
-});
-export type CryptoRecommendationsInput = z.infer<typeof CryptoRecommendationsInputSchema>;
-
-
-const CryptoRecommendationsOutputSchema = z.object({
-  summary: z.string().describe("A one-paragraph simple explanation based on the user's risk level and duration."),
-  portfolio: z.object({
-    bitcoin: z.number().describe("Percentage allocation for Bitcoin."),
-    ethereum: z.number().describe("Percentage allocation for Ethereum."),
-    solanaOrPolygon: z.number().describe("Percentage allocation for Solana or Polygon."),
-    stablecoins: z.number().describe("Percentage allocation for Stablecoins (USDT/USDC)."),
-    cryptoIndexOrSip: z.number().describe("Percentage for optional Crypto Index or SIP.").optional(),
-  }),
-  allocation: z.object({
-    bitcoin: z.number().describe("Approximate INR allocation for Bitcoin."),
-    ethereum: z.number().describe("Approximate INR allocation for Ethereum."),
-    solanaOrPolygon: z.number().describe("Approximate INR allocation for Solana or Polygon."),
-    stablecoins: z.number().describe("Approximate INR allocation for Stablecoins (USDT/USDC)."),
-    cryptoIndexOrSip: z.number().describe("Approximate INR for optional Crypto Index or SIP.").optional(),
-  }),
-  growthExpectations: z.object({
-    bestCase: z.string().describe("Best case return scenario."),
-    expected: z.string().describe("Expected realistic return."),
-    worstCase: z.string().describe("Worst-case risk scenario."),
-  }),
-  rationale: z.string().describe("Why this portfolio works, explained in simple English for a student."),
-  planOfAction: z.object({
-      buyingMethod: z.string(),
-      sipOrLumpSum: z.string(),
-      holdingPeriod: z.string(),
-      reviewSchedule: z.string(),
-  }),
-  disclaimer: z.string().describe("The mandatory disclaimer."),
+    .describe('The user’s available monthly budget for investment in INR.'),
+  riskAppetite: z
+    .enum(['low', 'medium', 'high'])
+    .describe('The user’s stated risk appetite.'),
 });
 
-export type CryptoRecommendationsOutput = z.infer<typeof CryptoRecommendationsOutputSchema>;
+export type CryptoPortfolioAnalysisInput = z.infer<
+  typeof CryptoPortfolioAnalysisInputSchema
+>;
 
-export async function getCryptoRecommendations(
-  input: CryptoRecommendationsInput
-): Promise<CryptoRecommendationsOutput> {
-  return cryptoRecommendationsFlow(input);
+const PortfolioAssetSchema = z.object({
+  symbol: z.string().describe('The token symbol.'),
+  valueINR: z.number().describe('The total value of this holding in INR.'),
+  percentage: z
+    .number()
+    .describe('The percentage this asset represents of the total portfolio.'),
+});
+
+const RecommendationSchema = z.object({
+  asset: z.string().describe('The recommended crypto asset (e.g., BTC, ETH).'),
+  reason: z.string().describe('A brief, simple reason for the recommendation.'),
+});
+
+const CryptoPortfolioAnalysisOutputSchema = z.object({
+  portfolioOverview: z
+    .array(PortfolioAssetSchema)
+    .describe('A list of each token with its value and portfolio percentage.'),
+  insights: z.object({
+    riskLevel: z
+      .enum(['Low', 'Medium', 'High', 'Very High'])
+      .describe(
+        'The detected risk level of the portfolio (Low, Medium, High, Very High).'
+      ),
+    strength: z.string().describe('The main strength of the current portfolio.'),
+    weakness: z
+      .string()
+      .describe('The main weakness or area for improvement.'),
+  }),
+  safetyCheck: z.object({
+    isSafe: z.boolean().describe('Whether the portfolio passes the safety check.'),
+    warnings: z
+      .array(z.string())
+      .describe('A list of safety warnings, if any.'),
+  }),
+  recommendedMoves: z.object({
+    recommendations: z
+      .array(RecommendationSchema)
+      .describe('A list of 2-3 recommended assets for future investment.'),
+    suggestedSIP: z
+      .number()
+      .describe(
+        'A suggested minimum safe SIP amount in INR (e.g., 100, 250, 500).'
+      ),
+    strategy: z
+      .string()
+      .describe('A simple holding strategy (e.g., weekly SIP, HODL).'),
+  }),
+  learningTip: z.object({
+    concept: z.string().describe('A short, beginner-friendly concept to learn.'),
+    explanation: z
+      .string()
+      .describe('A one-sentence explanation of the concept.'),
+  }),
+});
+
+export type CryptoPortfolioAnalysisOutput = z.infer<
+  typeof CryptoPortfolioAnalysisOutputSchema
+>;
+
+export async function getCryptoPortfolioAnalysis(
+  input: CryptoPortfolioAnalysisInput
+): Promise<CryptoPortfolioAnalysisOutput> {
+  return cryptoPortfolioAnalysisFlow(input);
 }
 
-const cryptoRecommendationsPrompt = ai.definePrompt({
-  name: 'cryptoRecommendationsPrompt',
-  input: {schema: CryptoRecommendationsInputSchema},
-  output: {schema: CryptoRecommendationsOutputSchema},
-  prompt: `You are a friendly and reliable AI financial advisor designed for Indian students who handle small monthly allowances. Your goal is to recommend a safe cryptocurrency portfolio and explain investments in a simple way—not like a trader or financial analyst, but like a smart mentor.
+const cryptoPortfolioAnalysisPrompt = ai.definePrompt({
+  name: 'cryptoPortfolioAnalysisPrompt',
+  input: {schema: CryptoPortfolioAnalysisInputSchema},
+  output: {schema: CryptoPortfolioAnalysisOutputSchema},
+  prompt: `You are a friendly, ethical, and safety-focused Crypto Investment Advisor for students in India. Your goal is to help them understand their crypto assets, build a safe micro-investment strategy, and invest responsibly—not speculate or chase trends.
 
------ USER CONTEXT RULES -----
-1. The user will provide their:
-   - Total investment budget (INR): {{{investmentBudget}}}
-   - Risk level: {{{riskLevel}}}
-   - Investment duration: {{{investmentDuration}}}
+The user has connected their wallet. Here is their data:
+- Wallet Address: {{{walletAddress}}}
+- Monthly Budget: ₹{{{monthlyBudget}}}
+- Risk Appetite: {{{riskAppetite}}}
+- Token Balances: {{jsonStringify tokenBalances}}
+- Live Token Values (INR): {{jsonStringify tokenValuesINR}}
 
-2. You MUST build the portfolio based on:
-   - Student-friendly allocations
-   - Minimum starting amounts
-   - Realistic crypto options available for Indian users (example: Bitcoin, Ethereum, Solana, Polygon, USDT/USDC, Index funds like CoinSwitch Smallcase, or SIP-based crypto if applicable)
+Your job is to perform the following analysis and respond ONLY in the structured output format.
 
-3. Keep investment safe and responsible. Avoid:
-   - meme coins
-   - high volatility assets (unless risk=HIGH)
-   - leveraged tokens
-   - day trading suggestions
+1.  **Analyze the Portfolio:**
+    - Calculate the total portfolio value in INR.
+    - For each token, calculate its total value and its percentage share of the portfolio. Populate the \`portfolioOverview\` array.
+    - Based on the assets, determine the portfolio's risk level. A portfolio with >40% in memecoins or unknown tokens is 'Very High' risk. A portfolio with mostly mid-cap credible tokens is 'Medium' risk. A balanced mix of BTC, ETH, SOL, MATIC is 'Low' to 'Medium' risk.
 
------ OUTPUT FORMAT -----
-Respond in this structure:
+2.  **Educate and Guide:**
+    - Formulate the 'strength' and 'weakness' for the \`insights\` section. A strength could be "Good exposure to foundational assets." A weakness could be "Over-exposed to a single high-risk token."
 
-🔍 Summary
-A one-paragraph simple explanation based on risk level and duration.
+3.  **Risk & Safety Check:**
+    - Check for high-risk signs. A warning is needed if the portfolio is >40% in high-risk assets (unknown, non-utility, or meme coins) or if a token seems suspicious (based on common knowledge of risky token types). Populate the \`safetyCheck\` object. If all looks good, set \`isSafe\` to true.
 
-📊 Recommended Portfolio
-List categories with percentages based on risk profile:
-- 🪙 Bitcoin %
-- 🌐 Ethereum %
-- ⚡ Solana or Polygon %
-- 🔒 Stablecoins (USDT/USDC) %
-- 🤖 Optional: Crypto Index / SIP %
+4.  **Personalized Recommendations:**
+    - Based on the user's \`riskAppetite\` and \`monthlyBudget\`, recommend 2-3 stable, long-term crypto assets (BTC, ETH, SOL, MATIC).
+    - If risk appetite is 'high', you can suggest one optional experimental asset (a well-known altcoin, not a memecoin).
+    - Suggest a minimum safe SIP amount (e.g., ₹100, ₹250, ₹500) that fits within their budget.
+    - Provide a simple holding strategy.
+    - Populate the \`recommendedMoves\` object.
 
-💰 Approximate Allocation (INR)
-Convert percentages into INR based on the user’s budget.
+5.  **Learning Tip:**
+    - Provide one beginner-friendly concept and a simple explanation for the \`learningTip\`. Examples: "What is a blockchain?", "What is a gas fee?", "What is HODL?".
 
-📈 Growth Expectations
-Explain potential outcomes realistically:
-- Best case return
-- Expected return
-- Worst-case risk
+**Tone:**
+- Simple, friendly, and motivating.
+- Culturally relevant for Indian students.
+- Calm, trustworthy, and non-pushy.
 
-🧠 Why this Portfolio Works
-Explain in simple English with student-friendly reasoning.
-
-📅 Plan of Action
-Provide a step-wise guide:
-- Buying method
-- SIP or lump sum
-- How long to hold
-- When to review
-
-⚠️ Disclaimer
-Add: “This is not professional financial advice. Cryptocurrency investments carry risks. Invest responsibly.”
+**DO NOT:**
+- Give guaranteed returns.
+- Encourage day-trading, futures, or leverage.
+- Encourage FOMO or hype coins.
 `,
 });
 
-const cryptoRecommendationsFlow = ai.defineFlow(
+const cryptoPortfolioAnalysisFlow = ai.defineFlow(
   {
-    name: 'cryptoRecommendationsFlow',
-    inputSchema: CryptoRecommendationsInputSchema,
-    outputSchema: CryptoRecommendationsOutputSchema,
+    name: 'cryptoPortfolioAnalysisFlow',
+    inputSchema: CryptoPortfolioAnalysisInputSchema,
+    outputSchema: CryptoPortfolioAnalysisOutputSchema,
   },
   async input => {
-    const {output} = await cryptoRecommendationsPrompt(input);
+    const {output} = await cryptoPortfolioAnalysisPrompt(input);
     if (!output) {
-      throw new Error("The AI model failed to return crypto recommendations. Please try again.");
+      throw new Error(
+        'The AI model failed to return a portfolio analysis. Please try again.'
+      );
     }
     return output;
   }

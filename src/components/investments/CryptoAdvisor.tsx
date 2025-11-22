@@ -1,54 +1,52 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { getCryptoRecommendations } from "@/ai/flows/crypto-recommendations";
-import type { CryptoRecommendationsOutput } from "@/ai/flows/crypto-recommendations";
+import { getCryptoPortfolioAnalysis } from "@/ai/flows/crypto-recommendations";
+import type { CryptoPortfolioAnalysisOutput } from "@/ai/flows/crypto-recommendations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Loader2, Sparkles, BrainCircuit, BarChart, Calendar, AlertTriangle } from "lucide-react";
+import { Loader2, Sparkles, BrainCircuit, BarChart, AlertTriangle, ShieldCheck, ShieldAlert, FlaskConical, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 
-const formSchema = z.object({
-  investmentBudget: z.coerce.number().positive({ message: "Please enter a valid amount." }),
-  riskLevel: z.enum(['Low', 'Medium', 'High'], { required_error: "Please select your risk level." }),
-  investmentDuration: z.enum(['Short-term', 'Mid-term', 'Long-term'], { required_error: "Please select your investment duration." }),
-});
+// Mock Data for a connected wallet - in a real app, this would come from a wallet connector like RainbowKit or Wagmi
+const mockWalletData = {
+    walletAddress: "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B", // Vitalik Buterin's address for fun
+    tokenBalances: [
+        { symbol: "ETH", amount: 2.5, network: "Ethereum" },
+        { symbol: "MATIC", amount: 500, network: "Polygon" },
+        { symbol: "SHIB", amount: 5000000, network: "Ethereum" },
+    ],
+    tokenValuesINR: {
+        "ETH": 290000,
+        "MATIC": 50,
+        "SHIB": 0.0015,
+    },
+    monthlyBudget: 2000, // Example monthly budget
+    riskAppetite: "medium" as "low" | "medium" | "high",
+};
+
 
 export function CryptoAdvisor() {
-  const [recommendations, setRecommendations] = useState<CryptoRecommendationsOutput | null>(null);
+  const [analysis, setAnalysis] = useState<CryptoPortfolioAnalysisOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      investmentBudget: 1000,
-      riskLevel: "Low",
-      investmentDuration: "Long-term",
-    },
-  });
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function handleAnalyze() {
     setIsLoading(true);
-    setRecommendations(null);
+    setAnalysis(null);
 
     try {
-        const result = await getCryptoRecommendations(values);
-        if (!result || !result.portfolio) {
+        const result = await getCryptoPortfolioAnalysis(mockWalletData);
+        if (!result || !result.portfolioOverview) {
           throw new Error("The AI model returned an invalid response.");
         }
-        setRecommendations(result);
+        setAnalysis(result);
     } catch (error) {
-        console.error("Error getting crypto recommendations:", error);
+        console.error("Error getting crypto analysis:", error);
         toast({
             title: "Error",
-            description: "Failed to get recommendations. The AI model might be unavailable. Please try again later.",
+            description: "Failed to get analysis. The AI model might be unavailable. Please try again later.",
             variant: "destructive",
         });
     } finally {
@@ -56,94 +54,46 @@ export function CryptoAdvisor() {
     }
   }
 
+  const totalPortfolioValue = analysis 
+    ? analysis.portfolioOverview.reduce((acc, asset) => acc + asset.valueINR, 0) 
+    : mockWalletData.tokenBalances.reduce((acc, token) => acc + token.amount * (mockWalletData.tokenValuesINR[token.symbol as keyof typeof mockWalletData.tokenValuesINR] || 0), 0);
+
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <Card>
+    <div className="grid gap-8 lg:grid-cols-3">
+      <Card className="lg:col-span-1">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary w-5 h-5"/>
-            AI Crypto Advisor
+            AI Crypto Analyst
           </CardTitle>
           <CardDescription>
-            Get a personalized crypto portfolio recommendation for students.
+            Connect your wallet to get a personalized analysis of your crypto holdings.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="investmentBudget"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Investment Budget (₹)</FormLabel>
-                    <FormControl>
-                        <Input type="number" placeholder="e.g., 1000" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="riskLevel"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Risk Level</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select your risk tolerance" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Low">Low</SelectItem>
-                        <SelectItem value="Medium">Medium</SelectItem>
-                        <SelectItem value="High">High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="investmentDuration"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Investment Duration</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select your investment horizon" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Short-term">Short-term (3-6 months)</SelectItem>
-                        <SelectItem value="Mid-term">Mid-term (6-18 months)</SelectItem>
-                        <SelectItem value="Long-term">Long-term (2+ years)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isLoading} className="w-full">
+        <CardContent className="space-y-4">
+            <Card className="bg-muted/50">
+                <CardContent className="p-4 space-y-2">
+                    <p className="text-sm font-medium">Connected Wallet</p>
+                    <p className="text-xs text-muted-foreground truncate">{mockWalletData.walletAddress}</p>
+                    <p className="text-xl font-bold">₹{totalPortfolioValue.toLocaleString('en-IN', {maximumFractionDigits: 0})}</p>
+                </CardContent>
+            </Card>
+            <Button onClick={handleAnalyze} disabled={isLoading} className="w-full">
                 {isLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing Your Wallet...
+                  </>
                 ) : (
-                  "Get Crypto Recommendations"
+                  "Analyze My Wallet"
                 )}
-              </Button>
-            </form>
-          </Form>
+            </Button>
         </CardContent>
       </Card>
       
-      <Card>
+      <Card className="lg:col-span-2">
         <CardHeader>
-            <CardTitle>Your Crypto Recommendations</CardTitle>
-            <CardDescription>Based on your inputs, here's a suggested portfolio.</CardDescription>
+            <CardTitle>Your AI-Powered Analysis</CardTitle>
+            <CardDescription>Here's a breakdown of your portfolio and personalized recommendations.</CardDescription>
         </CardHeader>
         <CardContent>
             {isLoading && (
@@ -151,59 +101,117 @@ export function CryptoAdvisor() {
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
             )}
-            {recommendations && (
-                <div className="space-y-6">
+            {analysis && (
+                <div className="space-y-8">
+                    {/* Portfolio Overview */}
                     <div>
-                        <h3 className="font-semibold mb-2 text-primary">🔍 Summary</h3>
-                        <p className="text-sm text-muted-foreground">{recommendations.summary}</p>
-                    </div>
-
-                    <div className="space-y-4">
-                        <h3 className="font-semibold text-primary">📊 Recommended Portfolio & Allocation (₹)</h3>
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                           <div className="flex justify-between items-center bg-muted/50 p-2 rounded-md"><span>🪙 Bitcoin</span> <span className="font-bold">{recommendations.portfolio.bitcoin}% (~₹{recommendations.allocation.bitcoin})</span></div>
-                           <div className="flex justify-between items-center bg-muted/50 p-2 rounded-md"><span>🌐 Ethereum</span> <span className="font-bold">{recommendations.portfolio.ethereum}% (~₹{recommendations.allocation.ethereum})</span></div>
-                           <div className="flex justify-between items-center bg-muted/50 p-2 rounded-md"><span>⚡ Solana/Polygon</span> <span className="font-bold">{recommendations.portfolio.solanaOrPolygon}% (~₹{recommendations.allocation.solanaOrPolygon})</span></div>
-                           <div className="flex justify-between items-center bg-muted/50 p-2 rounded-md"><span>🔒 Stablecoins</span> <span className="font-bold">{recommendations.portfolio.stablecoins}% (~₹{recommendations.allocation.stablecoins})</span></div>
+                        <h3 className="font-semibold mb-3 text-lg text-primary">🔥 Portfolio Overview</h3>
+                        <div className="space-y-3">
+                            {analysis.portfolioOverview.map(asset => (
+                                <div key={asset.symbol} className="flex justify-between items-center text-sm p-3 bg-muted rounded-lg">
+                                    <span className="font-bold text-base">{asset.symbol}</span>
+                                    <div className="text-right">
+                                        <p className="font-medium">₹{asset.valueINR.toLocaleString('en-IN', {maximumFractionDigits: 2})}</p>
+                                        <p className="text-xs text-muted-foreground">{asset.percentage.toFixed(1)}% of portfolio</p>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
+                    {/* Insights */}
                     <div>
-                        <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary"><BarChart /> Growth Expectations</h3>
-                        <div className="text-sm space-y-1 text-muted-foreground">
-                            <p><span className="font-medium text-foreground">Best Case:</span> {recommendations.growthExpectations.bestCase}</p>
-                            <p><span className="font-medium text-foreground">Expected:</span> {recommendations.growthExpectations.expected}</p>
-                            <p><span className="font-medium text-foreground">Worst Case:</span> {recommendations.growthExpectations.worstCase}</p>
+                        <h3 className="font-semibold mb-3 text-lg text-primary">🧩 Insights</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-center text-sm">
+                            <div className="p-3 bg-muted rounded-md">
+                                <p className="text-xs text-muted-foreground">Risk Level</p>
+                                <p className="font-bold">{analysis.insights.riskLevel}</p>
+                            </div>
+                            <div className="p-3 bg-muted rounded-md">
+                                <p className="text-xs text-muted-foreground">Strength</p>
+                                <p className="font-bold">{analysis.insights.strength}</p>
+                            </div>
+                             <div className="p-3 bg-muted rounded-md">
+                                <p className="text-xs text-muted-foreground">Weakness</p>
+                                <p className="font-bold">{analysis.insights.weakness}</p>
+                            </div>
                         </div>
                     </div>
 
+                    {/* Safety Check */}
                     <div>
-                        <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary"><BrainCircuit /> Why this Portfolio Works</h3>
-                        <p className="text-sm text-muted-foreground">{recommendations.rationale}</p>
+                        <h3 className="font-semibold mb-3 text-lg text-primary">🛡️ Safety Check</h3>
+                        {analysis.safetyCheck.isSafe ? (
+                             <div className="flex items-center gap-3 p-3 bg-green-500/10 text-green-700 dark:text-green-400 border-l-4 border-green-500 rounded-r-md">
+                                <ShieldCheck className="h-6 w-6"/>
+                                <p className="font-medium text-sm">Everything looks safe and well-diversified. 👍</p>
+                            </div>
+                        ) : (
+                             <div className="p-3 bg-destructive/10 border-l-4 border-destructive rounded-r-md">
+                                <div className="flex items-start gap-3">
+                                     <ShieldAlert className="h-5 w-5 text-destructive mt-1"/>
+                                     <div>
+                                         <h4 className="font-semibold text-destructive">Potential Risks Detected</h4>
+                                         <ul className="text-sm text-destructive/80 list-disc list-inside mt-1">
+                                            {analysis.safetyCheck.warnings.map((warning, i) => <li key={i}>{warning}</li>)}
+                                         </ul>
+                                     </div>
+                                </div>
+                            </div>
+                        )}
                     </div>
+                     
+                    {/* Recommended Moves */}
+                    <div>
+                        <h3 className="font-semibold mb-3 text-lg text-primary">💡 Recommended Moves</h3>
+                        <div className="space-y-4">
+                            <div>
+                                <h4 className="font-medium text-sm mb-2">Future Investments</h4>
+                                <ul className="space-y-2 text-sm">
+                                {analysis.recommendedMoves.recommendations.map(rec => (
+                                    <li key={rec.asset} className="flex items-start gap-3">
+                                        <div className="p-1.5 bg-primary/10 rounded-full mt-0.5"><FlaskConical className="w-4 h-4 text-primary" /></div>
+                                        <div>
+                                            <p className="font-bold">{rec.asset}</p>
+                                            <p className="text-xs text-muted-foreground">{rec.reason}</p>
+                                        </div>
+                                    </li>
+                                ))}
+                                </ul>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="p-3 bg-muted rounded-lg">
+                                    <p className="text-xs text-muted-foreground">Suggested Monthly SIP</p>
+                                    <p className="text-lg font-bold">₹{analysis.recommendedMoves.suggestedSIP}</p>
+                                </div>
+                                <div className="p-3 bg-muted rounded-lg">
+                                    <p className="text-xs text-muted-foreground">Strategy</p>
+                                    <p className="text-lg font-bold">{analysis.recommendedMoves.strategy}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Learning Tip */}
                      <div>
-                        <h3 className="font-semibold mb-2 flex items-center gap-2 text-primary"><Calendar /> Plan of Action</h3>
-                        <ul className="text-sm space-y-2 list-disc list-inside text-muted-foreground">
-                            <li><span className="font-medium text-foreground">How to Buy:</span> {recommendations.planOfAction.buyingMethod}</li>
-                            <li><span className="font-medium text-foreground">Strategy:</span> {recommendations.planOfAction.sipOrLumpSum}</li>
-                            <li><span className="font-medium text-foreground">Hold For:</span> {recommendations.planOfAction.holdingPeriod}</li>
-                            <li><span className="font-medium text-foreground">Review:</span> {recommendations.planOfAction.reviewSchedule}</li>
-                        </ul>
+                        <h3 className="font-semibold mb-3 text-lg text-primary">🎓 Learning Tip</h3>
+                         <div className="flex items-start gap-3 p-4 bg-blue-500/10 text-blue-700 dark:text-blue-400 rounded-lg">
+                            <BookOpen className="h-5 w-5 flex-shrink-0 mt-0.5"/>
+                            <div className="text-sm">
+                                <p className="font-bold">{analysis.learningTip.concept}</p>
+                                <p>{analysis.learningTip.explanation}</p>
+                            </div>
+                         </div>
                     </div>
-                    <div className="p-3 bg-destructive/10 border-l-4 border-destructive rounded-r-md">
-                        <div className="flex items-start gap-3">
-                             <AlertTriangle className="h-5 w-5 text-destructive mt-1"/>
-                             <div>
-                                 <h4 className="font-semibold text-destructive">⚠️ Disclaimer</h4>
-                                 <p className="text-xs text-destructive/80">{recommendations.disclaimer}</p>
-                             </div>
-                        </div>
-                    </div>
+
+                    <p className="text-center text-xs text-muted-foreground pt-4">
+                        👉 Only invest what you can afford to lose. Crypto grows best with patience, discipline, and learning.
+                    </p>
                 </div>
             )}
-            {!isLoading && !recommendations && (
+            {!isLoading && !analysis && (
                 <div className="text-center text-muted-foreground h-full min-h-[300px] flex items-center justify-center">
-                    <p>Your crypto recommendations will appear here.</p>
+                    <p>Your portfolio analysis will appear here. Click "Analyze My Wallet" to start.</p>
                 </div>
             )}
         </CardContent>
