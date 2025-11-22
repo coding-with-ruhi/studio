@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { IndianRupee, TrendingUp, TrendingDown, ArrowRight, DollarSign, Wallet } from "lucide-react";
+import { ArrowRight, DollarSign, Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 
@@ -23,7 +23,9 @@ export default function DashboardPage() {
     if (!storedPocketMoney) {
         setIsModalOpen(true);
     } else {
-        setMonthlyPocketMoney(Number(storedPocketMoney));
+        const money = Number(storedPocketMoney);
+        setMonthlyPocketMoney(money);
+        setPocketMoneyInput(money);
     }
   }, []);
 
@@ -36,11 +38,11 @@ export default function DashboardPage() {
   const investmentAllocation = monthlyPocketMoney * 0.3;
   const expenseAllocation = monthlyPocketMoney * 0.7;
 
-  // Mock expense data, consistent with expenses page
+  // Make expense data dynamic based on the expense budget
   const expenseCategories = [
-      { name: "Food", spent: 800 },
-      { name: "Clothes", spent: 500 },
-      { name: "Entertainment", spent: 800 },
+      { name: "Food", spent: expenseAllocation * 0.23 }, // Approx 800 for 3500 budget
+      { name: "Clothes", spent: expenseAllocation * 0.14 }, // Approx 500 for 3500 budget
+      { name: "Entertainment", spent: expenseAllocation * 0.23 }, // Approx 800 for 3500 budget
   ];
   const spentAmount = expenseCategories.reduce((acc, curr) => acc + curr.spent, 0);
 
@@ -63,7 +65,7 @@ export default function DashboardPage() {
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{monthlyPocketMoney.toLocaleString('en-IN')}</div>
+            <div className="text-2xl font-bold">₹{monthlyPocketMoney.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
             <p className="text-xs text-muted-foreground">This month's budget</p>
           </CardContent>
         </Card>
@@ -73,7 +75,7 @@ export default function DashboardPage() {
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{spentAmount.toLocaleString('en-IN')}</div>
+            <div className="text-2xl font-bold">₹{spentAmount.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
              <p className={`text-xs ${expenseAllocation > 0 ? (spentAmount > expenseAllocation ? 'text-destructive' : 'text-muted-foreground') : 'text-muted-foreground'}`}>
                 {expenseAllocation > 0 ? ((spentAmount / expenseAllocation) * 100).toFixed(0) : 0}% of expense budget
             </p>
@@ -85,7 +87,7 @@ export default function DashboardPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{investmentAllocation.toLocaleString('en-IN')}</div>
+            <div className="text-2xl font-bold">₹{investmentAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
             <p className="text-xs text-muted-foreground">30% auto-allocated</p>
           </CardContent>
         </Card>
@@ -96,7 +98,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between text-green-300">
                 <span className="flex items-center gap-2"><TrendingUp /> Investment (30%)</span>
-                <span className="text-lg font-bold">₹{investmentAllocation.toLocaleString('en-IN')}</span>
+                <span className="text-lg font-bold">₹{investmentAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -112,19 +114,19 @@ export default function DashboardPage() {
              <CardHeader>
                 <CardTitle className="flex items-center justify-between text-red-300">
                     <span className="flex items-center gap-2"><DollarSign /> Expenses (70%)</span>
-                    <span className="text-lg font-bold">₹{expenseAllocation.toLocaleString('en-IN')}</span>
+                    <span className="text-lg font-bold">₹{expenseAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
                 <div className="flex justify-between items-center text-sm">
                     <span className="text-red-200/80">Spent</span>
-                    <span className="font-medium text-red-100">₹{spentAmount.toLocaleString('en-IN')}</span>
+                    <span className="font-medium text-red-100">₹{spentAmount.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
                 </div>
                  <Progress value={expenseAllocation > 0 ? (spentAmount / expenseAllocation) * 100 : 0} className="h-2 bg-red-500/20 [&>div]:bg-red-400" />
                 <div className="flex justify-between items-center text-sm">
                     <span className="text-red-200/80">Remaining</span>
                     <span className={`font-medium ${remainingBudget < 0 ? 'text-destructive-foreground' : 'text-red-100'}`}>
-                        ₹{remainingBudget.toLocaleString('en-IN')}
+                        ₹{remainingBudget.toLocaleString('en-IN', {maximumFractionDigits: 0})}
                     </span>
                 </div>
             </CardContent>

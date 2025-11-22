@@ -11,16 +11,16 @@ export default function ExpensesPage() {
   const [monthlyPocketMoney, setMonthlyPocketMoney] = useState(0);
   
   useEffect(() => {
-    const storedPocketMoney = Number(localStorage.getItem('monthlyPocketMoney') || '5000'); // Default to 5000 if not set
+    const storedPocketMoney = Number(localStorage.getItem('monthlyPocketMoney') || '0');
     setMonthlyPocketMoney(storedPocketMoney);
   }, []);
 
   const totalExpenseBudget = monthlyPocketMoney * 0.7;
   
   const categories = [
-      { name: "Food", icon: Utensils, budget: totalExpenseBudget * 0.5, spent: 800 },
-      { name: "Clothes", icon: Shirt, budget: totalExpenseBudget * 0.3, spent: 500 },
-      { name: "Entertainment", icon: Clapperboard, budget: totalExpenseBudget * 0.2, spent: 800 },
+      { name: "Food", icon: Utensils, budget: totalExpenseBudget * 0.5, spent: totalExpenseBudget * 0.23 },
+      { name: "Clothes", icon: Shirt, budget: totalExpenseBudget * 0.3, spent: totalExpenseBudget * 0.14 },
+      { name: "Entertainment", icon: Clapperboard, budget: totalExpenseBudget * 0.2, spent: totalExpenseBudget * 0.23 },
   ];
 
   const totalSpent = categories.reduce((acc, curr) => acc + curr.spent, 0);
@@ -36,7 +36,7 @@ export default function ExpensesPage() {
             <CardHeader>
             <CardTitle>Expense Overview</CardTitle>
             <CardDescription>
-                You've spent ₹{totalSpent.toLocaleString('en-IN')} out of your ₹{totalExpenseBudget.toLocaleString('en-IN')} budget.
+                You've spent ₹{totalSpent.toLocaleString('en-IN', {maximumFractionDigits: 0})} out of your ₹{totalExpenseBudget.toLocaleString('en-IN', {maximumFractionDigits: 0})} budget.
             </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -50,10 +50,10 @@ export default function ExpensesPage() {
                     <span className="font-medium">{category.name}</span>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">₹{category.spent.toLocaleString('en-IN')}</span> / ₹{category.budget.toLocaleString('en-IN')}
+                    <span className="font-semibold text-foreground">₹{category.spent.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span> / ₹{category.budget.toLocaleString('en-IN', {maximumFractionDigits: 0})}
                     </div>
                 </div>
-                <Progress value={(category.spent / category.budget) * 100} className="h-3" />
+                <Progress value={category.budget > 0 ? (category.spent / category.budget) * 100 : 0} className="h-3" />
                 </div>
             ))}
             </CardContent>
