@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowRight, DollarSign, Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
+import { usePersistentState } from "@/hooks/usePersistentState";
 
 interface Transaction {
   id: number;
@@ -23,28 +24,26 @@ interface Transaction {
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pocketMoneyInput, setPocketMoneyInput] = useState(0);
-  const [monthlyPocketMoney, setMonthlyPocketMoney] = useState(0);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  
+  const [monthlyPocketMoney, setMonthlyPocketMoney] = usePersistentState('monthlyPocketMoney', 0);
+  const [transactions, setTransactions] = usePersistentState<Transaction[]>('transactions', []);
 
   useEffect(() => {
-    const storedPocketMoney = localStorage.getItem('monthlyPocketMoney');
-    if (!storedPocketMoney) {
-        setIsModalOpen(true);
-    } else {
-        const money = Number(storedPocketMoney);
-        setMonthlyPocketMoney(money);
-        setPocketMoneyInput(money);
+    // This effect runs once on mount to check if pocket money is set
+    // It uses a separate flag in localStorage to avoid re-prompting on every visit
+    const isFirstTime = !localStorage.getItem('hasSetPocketMoney');
+    if (isFirstTime) {
+      setIsModalOpen(true);
     }
-
-    const storedTransactions = localStorage.getItem('transactions');
-    if (storedTransactions) {
-      setTransactions(JSON.parse(storedTransactions));
-    }
-  }, []);
+    
+    // Set the input field to the current pocket money value
+    setPocketMoneyInput(monthlyPocketMoney);
+  }, []); // Empty dependency array ensures this runs only once on mount
 
   const handleSavePocketMoney = () => {
     setMonthlyPocketMoney(pocketMoneyInput);
-    localStorage.setItem('monthlyPocketMoney', String(pocketMoneyInput));
+    // Mark that the user has set the pocket money at least once
+    localStorage.setItem('hasSetPocketMoney', 'true'); 
     setIsModalOpen(false);
   };
   

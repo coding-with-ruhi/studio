@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { usePersistentState } from "@/hooks/usePersistentState";
+
 
 // Define interfaces for our data structures
 interface Transaction {
@@ -29,13 +31,9 @@ interface Category {
   spent: number;
 }
 
-
-const initialTransactions: Transaction[] = [];
-
-
 export default function ExpensesPage() {
-  const [monthlyPocketMoney, setMonthlyPocketMoney] = useState(0);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [monthlyPocketMoney] = usePersistentState('monthlyPocketMoney', 0);
+  const [transactions, setTransactions] = usePersistentState<Transaction[]>('transactions', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
 
@@ -43,25 +41,6 @@ export default function ExpensesPage() {
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState<number | ''>('');
   const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "">("");
-
-  useEffect(() => {
-    const storedPocketMoney = Number(localStorage.getItem('monthlyPocketMoney') || '0');
-    setMonthlyPocketMoney(storedPocketMoney);
-
-    const storedTransactions = localStorage.getItem('transactions');
-    if (storedTransactions) {
-      setTransactions(JSON.parse(storedTransactions));
-    } else {
-      setTransactions(initialTransactions);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Persist transactions to localStorage whenever they change
-    if(transactions.length > 0 || localStorage.getItem('transactions')) {
-      localStorage.setItem('transactions', JSON.stringify(transactions));
-    }
-  }, [transactions]);
 
 
   const handleAddExpense = () => {
@@ -86,7 +65,7 @@ export default function ExpensesPage() {
     setTransactions(updatedTransactions);
     
     // Check budget after adding expense
-    const totalExpenseBudget = (Number(localStorage.getItem('monthlyPocketMoney') || '0')) * 0.7;
+    const totalExpenseBudget = monthlyPocketMoney * 0.7;
     const categoryBudgetMap = {
         "Food": totalExpenseBudget * 0.5,
         "Clothes": totalExpenseBudget * 0.3,
