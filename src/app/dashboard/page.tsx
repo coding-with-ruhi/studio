@@ -16,7 +16,7 @@ import { usePersistentState } from "@/hooks/usePersistentState";
 interface Transaction {
   id: number;
   name: string;
-  category: "Food" | "Clothes" | "Entertainment";
+  category: "Food" | "Clothes" | "Entertainment" | "Payments";
   amount: number;
   date: string;
 }

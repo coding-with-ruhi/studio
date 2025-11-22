@@ -21,10 +21,10 @@ const ExtractExpenseInputSchema = z.object({
 export type ExtractExpenseInput = z.infer<typeof ExtractExpenseInputSchema>;
 
 const ExtractExpenseOutputSchema = z.object({
-  name: z.string().describe("The name of the expense (e.g., 'Coffee', 'Lunch', 'T-Shirt'). If it's a store, use the store name."),
+  name: z.string().describe("The name of the expense (e.g., 'Coffee', 'Lunch', 'T-Shirt'). If it's a store, use the store name. If it's a person, use the person's name."),
   amount: z.number().describe('The total amount of the expense.'),
   category: z
-    .enum(['Food', 'Clothes', 'Entertainment'])
+    .enum(['Food', 'Clothes', 'Entertainment', 'Payments'])
     .describe('The most likely category for this expense.'),
 });
 export type ExtractExpenseOutput = z.infer<typeof ExtractExpenseOutputSchema>;
@@ -41,9 +41,12 @@ const extractExpensePrompt = ai.definePrompt({
   output: {schema: ExtractExpenseOutputSchema},
   prompt: `You are an expert expense tracker. Analyze the following receipt image and extract the key details.
 
-Your task is to identify the most likely item purchased or the store name to use as the expense 'name'. Then, find the final total amount for the 'amount'. Finally, categorize the expense into one of the following categories: 'Food', 'Clothes', or 'Entertainment'.
+Your task is to identify the most likely item purchased, the store name, or the person's name to use as the expense 'name'. Then, find the final total amount for the 'amount'. Finally, categorize the expense into one of the following categories: 'Food', 'Clothes', 'Entertainment', or 'Payments'.
 
-If it's a grocery store or restaurant, categorize it as 'Food'. If it's a clothing store, categorize it as 'Clothes'. If it's for movies, concerts, or similar activities, categorize it as 'Entertainment'.
+If it's a grocery store or restaurant, categorize it as 'Food'. 
+If it's a clothing store, categorize it as 'Clothes'. 
+If it's for movies, concerts, or similar activities, categorize it as 'Entertainment'.
+If it's a UPI transfer or payment to a person's name, categorize it as 'Payments'.
 
 Receipt Image: {{media url=imageDataUri}}`,
 });

@@ -6,7 +6,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Utensils, Shirt, Clapperboard } from "lucide-react";
+import { Utensils, Shirt, Clapperboard, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,13 +21,13 @@ import { ScanBill } from "@/components/expenses/ScanBill";
 interface Transaction {
   id: number;
   name: string;
-  category: "Food" | "Clothes" | "Entertainment";
+  category: "Food" | "Clothes" | "Entertainment" | "Payments";
   amount: number;
   date: string;
 }
 
 interface Category {
-  name: "Food" | "Clothes" | "Entertainment";
+  name: "Food" | "Clothes" | "Entertainment" | "Payments";
   icon: React.ElementType;
   budget: number;
   spent: number;
@@ -42,7 +42,7 @@ export default function ExpensesPage() {
   // Form state
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState<number | ''>('');
-  const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "">("");
+  const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "Payments" | "">("");
 
 
   const handleAddExpense = () => {
@@ -59,7 +59,7 @@ export default function ExpensesPage() {
       id: Date.now(),
       name: expenseName,
       amount: Number(expenseAmount),
-      category: expenseCategory as "Food" | "Clothes" | "Entertainment",
+      category: expenseCategory as "Food" | "Clothes" | "Entertainment" | "Payments",
       date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
     };
 
@@ -68,16 +68,17 @@ export default function ExpensesPage() {
     
     const totalExpenseBudget = monthlyPocketMoney * 0.7;
     const categoryBudgetMap = {
-        "Food": totalExpenseBudget * 0.5,
-        "Clothes": totalExpenseBudget * 0.3,
+        "Food": totalExpenseBudget * 0.4,
+        "Clothes": totalExpenseBudget * 0.2,
         "Entertainment": totalExpenseBudget * 0.2,
+        "Payments": totalExpenseBudget * 0.1,
     };
 
     const newCategorySpend = updatedTransactions
         .filter(t => t.category === expenseCategory)
         .reduce((acc, t) => acc + t.amount, 0);
     
-    const categoryBudget = categoryBudgetMap[expenseCategory as "Food" | "Clothes" | "Entertainment"];
+    const categoryBudget = categoryBudgetMap[expenseCategory as keyof typeof categoryBudgetMap];
     
     if (categoryBudget > 0 && newCategorySpend / categoryBudget > 0.9) {
         toast({
@@ -109,11 +110,13 @@ export default function ExpensesPage() {
   const foodSpent = transactions.filter(t => t.category === "Food").reduce((acc, t) => acc + t.amount, 0);
   const clothesSpent = transactions.filter(t => t.category === "Clothes").reduce((acc, t) => acc + t.amount, 0);
   const entertainmentSpent = transactions.filter(t => t.category === "Entertainment").reduce((acc, t) => acc + t.amount, 0);
+  const paymentsSpent = transactions.filter(t => t.category === "Payments").reduce((acc, t) => acc + t.amount, 0);
   
   const categories: Category[] = [
-      { name: "Food", icon: Utensils, budget: totalExpenseBudget * 0.5, spent: foodSpent },
-      { name: "Clothes", icon: Shirt, budget: totalExpenseBudget * 0.3, spent: clothesSpent },
+      { name: "Food", icon: Utensils, budget: totalExpenseBudget * 0.4, spent: foodSpent },
+      { name: "Clothes", icon: Shirt, budget: totalExpenseBudget * 0.2, spent: clothesSpent },
       { name: "Entertainment", icon: Clapperboard, budget: totalExpenseBudget * 0.2, spent: entertainmentSpent },
+      { name: "Payments", icon: Users, budget: totalExpenseBudget * 0.1, spent: paymentsSpent },
   ];
 
   const totalSpent = categories.reduce((acc, curr) => acc + curr.spent, 0);
@@ -149,7 +152,7 @@ export default function ExpensesPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="category">Category</Label>
-                     <Select value={expenseCategory} onValueChange={(value) => setExpenseCategory(value as "Food" | "Clothes" | "Entertainment")}>
+                     <Select value={expenseCategory} onValueChange={(value) => setExpenseCategory(value as "Food" | "Clothes" | "Entertainment" | "Payments")}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a category" />
                       </SelectTrigger>
@@ -157,6 +160,7 @@ export default function ExpensesPage() {
                         <SelectItem value="Food">Food</SelectItem>
                         <SelectItem value="Clothes">Clothes</SelectItem>
                         <SelectItem value="Entertainment">Entertainment</SelectItem>
+                        <SelectItem value="Payments">Payments</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
