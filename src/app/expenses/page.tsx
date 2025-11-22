@@ -37,6 +37,7 @@ export default function ExpensesPage() {
   const [monthlyPocketMoney] = usePersistentState('monthlyPocketMoney', 0);
   const [transactions, setTransactions] = usePersistentState<Transaction[]>('transactions', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isScanned, setIsScanned] = useState(false);
   const { toast } = useToast();
 
   // Form state
@@ -90,6 +91,7 @@ export default function ExpensesPage() {
 
     resetForm();
     setIsDialogOpen(false);
+    setIsScanned(false);
   };
   
   const resetForm = () => {
@@ -102,6 +104,7 @@ export default function ExpensesPage() {
     setExpenseName(data.name);
     setExpenseAmount(data.amount);
     setExpenseCategory(data.category);
+    setIsScanned(true);
     setIsDialogOpen(true);
   };
 
@@ -129,16 +132,19 @@ export default function ExpensesPage() {
             <ScanBill onScan={handleScannedData}/>
             <Dialog open={isDialogOpen} onOpenChange={(open) => {
                 setIsDialogOpen(open);
-                if (!open) resetForm();
+                if (!open) {
+                    resetForm();
+                    setIsScanned(false);
+                }
             }}>
               <DialogTrigger asChild>
                 <Button>Add Expense</Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Add a New Expense</DialogTitle>
+                  <DialogTitle>{isScanned ? 'Review Scanned Expense' : 'Add a New Expense'}</DialogTitle>
                   <DialogDescription>
-                    Track your spending to stay on budget.
+                    {isScanned ? 'The AI has filled in the details. Just review and save.' : 'Track your spending to stay on budget.'}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
