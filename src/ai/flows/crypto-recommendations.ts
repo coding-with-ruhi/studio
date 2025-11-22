@@ -11,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const CryptoRecommendationsInputSchema = z.object({
+const CryptoRecommendationsInputSchema = z.object({
   investmentBudget: z
     .number()
     .describe('The total investment budget in INR.'),
@@ -27,7 +27,7 @@ export const CryptoRecommendationsInputSchema = z.object({
 export type CryptoRecommendationsInput = z.infer<typeof CryptoRecommendationsInputSchema>;
 
 
-export const CryptoRecommendationsOutputSchema = z.object({
+const CryptoRecommendationsOutputSchema = z.object({
   summary: z.string().describe("A one-paragraph simple explanation based on the user's risk level and duration."),
   portfolio: z.object({
     bitcoin: z.number().describe("Percentage allocation for Bitcoin."),
