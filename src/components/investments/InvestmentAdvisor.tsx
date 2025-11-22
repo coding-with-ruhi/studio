@@ -11,8 +11,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Loader2, Sparkles, Building2, Landmark } from "lucide-react";
+import { Loader2, Sparkles, Building2, Landmark, Lightbulb } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { usePersistentState } from "@/hooks/usePersistentState";
+
+interface Transaction {
+  id: number;
+  name: string;
+  category: "Food" | "Clothes" | "Entertainment" | "Payments";
+  amount: number;
+  date: string;
+}
 
 const formSchema = z.object({
   riskAppetite: z.enum(['low', 'medium', 'high'], {required_error: "Please select your risk appetite."}),
@@ -22,15 +31,10 @@ const formSchema = z.object({
 export function InvestmentAdvisor() {
   const [recommendations, setRecommendations] = useState<InvestmentRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [monthlyPocketMoney, setMonthlyPocketMoney] = useState(0);
+  const [monthlyPocketMoney] = usePersistentState('monthlyPocketMoney', 0);
+  const [transactions] = usePersistentState<Transaction[]>('transactions', []);
   const { toast } = useToast();
-
-  useEffect(() => {
-    // Ensure localStorage is accessed only on the client side
-    const storedPocketMoney = localStorage.getItem('monthlyPocketMoney') || '0';
-    setMonthlyPocketMoney(Number(storedPocketMoney));
-  }, []);
-
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -48,11 +52,12 @@ export function InvestmentAdvisor() {
         amountInvestedThisMonth: monthlyPocketMoney * 0.3, // Example calculation
         riskAppetite: values.riskAppetite,
         investmentPreferences: values.investmentPreferences || undefined,
+        transactions: transactions.map(({name, category, amount}) => ({name, category, amount})),
     };
 
     try {
         const result = await getInvestmentRecommendations(input);
-        if (!result || !result.recommendedCompanies || !result.recommendedMutualFunds) {
+        if (!result || !result.recommendedCompanies || !result.recommendedMutualFunds || !result.savingsAdvice) {
           throw new Error("The AI model returned an invalid response.");
         }
         setRecommendations(result);
@@ -60,7 +65,7 @@ export function InvestmentAdvisor() {
         console.error("Error getting recommendations:", error);
         toast({
             title: "Error",
-            description: "Failed to get investment recommendations. The AI model might be unavailable. Please try again later.",
+            description: "Failed to get recommendations. The AI model might be unavailable. Please try again later.",
             variant: "destructive",
         });
     } finally {
@@ -74,10 +79,10 @@ export function InvestmentAdvisor() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary w-5 h-5"/>
-            AI Investment Advisor
+            AI Financial Coach
           </CardTitle>
           <CardDescription>
-            Get personalized investment recommendations based on your profile.
+            Get personalized investment and savings recommendations.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -143,6 +148,11 @@ export function InvestmentAdvisor() {
             )}
             {recommendations && (
                 <div className="space-y-6">
+                     <div>
+                        <h3 className="font-semibold mb-2 flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-400"/> AI Savings Advice</h3>
+                        <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md">{recommendations.savingsAdvice}</p>
+                    </div>
+
                     <div>
                         <h3 className="font-semibold mb-2 flex items-center gap-2"><Building2 className="w-4 h-4 text-muted-foreground"/> Recommended Companies</h3>
                         <ul className="list-disc list-inside space-y-1 text-sm">
