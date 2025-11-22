@@ -140,19 +140,29 @@ export function InvestmentAdvisor() {
                 <div className="space-y-6">
                     <div>
                         <h3 className="font-semibold mb-2 flex items-center gap-2"><Building2 className="w-4 h-4 text-muted-foreground"/> Recommended Companies</h3>
-                        <ul className="list-disc list-inside space-y-1 text-sm">
-                           {recommendations.recommendedCompanies.map(c => <li key={c}><span className="text-foreground font-medium">{c}</span></li>)}
+                        <ul className="space-y-2 text-sm">
+                           {recommendations.recommendedCompanies.map(c => (
+                            <li key={c.name}>
+                              <p className="font-medium text-foreground">{c.name}</p>
+                              <p className="text-muted-foreground text-xs italic">Why? {c.rationale}</p>
+                            </li>
+                           ))}
                         </ul>
                     </div>
                     <div>
                         <h3 className="font-semibold mb-2 flex items-center gap-2"><Landmark className="w-4 h-4 text-muted-foreground"/> Recommended Mutual Funds</h3>
-                        <ul className="list-disc list-inside space-y-1 text-sm">
-                            {recommendations.recommendedMutualFunds.map(mf => <li key={mf}><span className="text-foreground font-medium">{mf}</span></li>)}
+                        <ul className="space-y-2 text-sm">
+                           {recommendations.recommendedMutualFunds.map(mf => (
+                            <li key={mf.name}>
+                              <p className="font-medium text-foreground">{mf.name}</p>
+                              <p className="text-muted-foreground text-xs italic">Why? {mf.rationale}</p>
+                            </li>
+                           ))}
                         </ul>
                     </div>
                     <div>
-                        <h3 className="font-semibold mb-2">Rationale</h3>
-                        <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md">{recommendations.recommendationRationale}</p>
+                        <h3 className="font-semibold mb-2">Overall Rationale</h3>
+                        <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md">{recommendations.overallRationale}</p>
                     </div>
                 </div>
             )}
