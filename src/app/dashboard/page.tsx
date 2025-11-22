@@ -29,16 +29,16 @@ export default function DashboardPage() {
   const [transactions, setTransactions] = usePersistentState<Transaction[]>('transactions', []);
 
   useEffect(() => {
-    // This effect runs once on mount to check if pocket money is set
-    // It uses a separate flag in localStorage to avoid re-prompting on every visit
-    const isFirstTime = !localStorage.getItem('hasSetPocketMoney');
-    if (isFirstTime) {
+    const hasSetPocketMoney = localStorage.getItem('hasSetPocketMoney');
+    if (!hasSetPocketMoney) {
       setIsModalOpen(true);
     }
-    
-    // Set the input field to the current pocket money value
+  }, []);
+
+  useEffect(() => {
+    // Sync input field with state whenever it changes
     setPocketMoneyInput(monthlyPocketMoney);
-  }, []); // Empty dependency array ensures this runs only once on mount
+  }, [monthlyPocketMoney]);
 
   const handleSavePocketMoney = () => {
     setMonthlyPocketMoney(pocketMoneyInput);
