@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -11,14 +12,21 @@ import { ArrowRight, DollarSign, Wallet, TrendingUp, TrendingDown } from "lucide
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 
+interface Transaction {
+  id: number;
+  name: string;
+  category: "Food" | "Clothes" | "Entertainment";
+  amount: number;
+  date: string;
+}
 
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pocketMoneyInput, setPocketMoneyInput] = useState(0);
   const [monthlyPocketMoney, setMonthlyPocketMoney] = useState(0);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   useEffect(() => {
-    // Mock check for first day of month or if pocket money is not set
     const storedPocketMoney = localStorage.getItem('monthlyPocketMoney');
     if (!storedPocketMoney) {
         setIsModalOpen(true);
@@ -26,6 +34,11 @@ export default function DashboardPage() {
         const money = Number(storedPocketMoney);
         setMonthlyPocketMoney(money);
         setPocketMoneyInput(money);
+    }
+
+    const storedTransactions = localStorage.getItem('transactions');
+    if (storedTransactions) {
+      setTransactions(JSON.parse(storedTransactions));
     }
   }, []);
 
@@ -38,13 +51,7 @@ export default function DashboardPage() {
   const investmentAllocation = monthlyPocketMoney * 0.3;
   const expenseAllocation = monthlyPocketMoney * 0.7;
 
-  // Make expense data dynamic based on the expense budget
-  const expenseCategories = [
-      { name: "Food", spent: expenseAllocation * 0.23 }, // Approx 800 for 3500 budget
-      { name: "Clothes", spent: expenseAllocation * 0.14 }, // Approx 500 for 3500 budget
-      { name: "Entertainment", spent: expenseAllocation * 0.23 }, // Approx 800 for 3500 budget
-  ];
-  const spentAmount = expenseCategories.reduce((acc, curr) => acc + curr.spent, 0);
+  const spentAmount = transactions.reduce((acc, curr) => acc + curr.amount, 0);
 
   const remainingBudget = expenseAllocation - spentAmount;
 
