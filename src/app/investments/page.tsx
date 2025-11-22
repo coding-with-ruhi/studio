@@ -3,6 +3,7 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { InvestmentAdvisor } from "@/components/investments/InvestmentAdvisor";
 import { InvestmentOpportunities } from "@/components/investments/InvestmentOpportunities";
+import { CryptoAdvisor } from "@/components/investments/CryptoAdvisor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DollarSign, Building2, Landmark } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,9 +29,10 @@ export default function InvestmentsPage() {
                 <h1 className="text-2xl font-bold font-headline">Investment Hub</h1>
                 <p className="text-muted-foreground">Your personal CFO for smart micro-investing.</p>
             </div>
-            <TabsList className="self-start sm:self-center">
+            <TabsList className="grid grid-cols-3 w-full max-w-md">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="advisor">AI Advisor</TabsTrigger>
+                <TabsTrigger value="advisor">Stocks Advisor</TabsTrigger>
+                <TabsTrigger value="crypto">Crypto Advisor</TabsTrigger>
             </TabsList>
         </div>
 
@@ -75,6 +77,9 @@ export default function InvestmentsPage() {
         </TabsContent>
         <TabsContent value="advisor">
             <InvestmentAdvisor />
+        </TabsContent>
+        <TabsContent value="crypto">
+            <CryptoAdvisor />
         </TabsContent>
       </Tabs>
     </AppLayout>
