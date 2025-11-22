@@ -6,26 +6,28 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Utensils, Shirt, Clapperboard } from "lucide-react";
+import { Utensils, Shirt, Clapperboard, FileScan } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import type { ExtractedExpense } from "@/components/expenses/ScanBill";
+import { ScanBill } from "@/components/expenses/ScanBill";
 
 
 // Define interfaces for our data structures
 interface Transaction {
   id: number;
   name: string;
-  category: "Food" | "Clothes" | "Entertainment";
+  category: "Food" | "Clothes" | "Entertainment" | "Other";
   amount: number;
   date: string;
 }
 
 interface Category {
-  name: "Food" | "Clothes" | "Entertainment";
+  name: "Food" | "Clothes" | "Entertainment" | "Other";
   icon: React.ElementType;
   budget: number;
   spent: number;
@@ -40,7 +42,7 @@ export default function ExpensesPage() {
   // Form state
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState<number | ''>('');
-  const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "">("");
+  const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "Other" | "">("");
 
 
   const handleAddExpense = () => {
@@ -57,26 +59,26 @@ export default function ExpensesPage() {
       id: Date.now(),
       name: expenseName,
       amount: Number(expenseAmount),
-      category: expenseCategory,
+      category: expenseCategory as "Food" | "Clothes" | "Entertainment" | "Other",
       date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
     };
 
     const updatedTransactions = [newTransaction, ...transactions];
     setTransactions(updatedTransactions);
     
-    // Check budget after adding expense
     const totalExpenseBudget = monthlyPocketMoney * 0.7;
     const categoryBudgetMap = {
         "Food": totalExpenseBudget * 0.5,
         "Clothes": totalExpenseBudget * 0.3,
         "Entertainment": totalExpenseBudget * 0.2,
+        "Other": 0, // No specific budget for "Other"
     };
 
     const newCategorySpend = updatedTransactions
         .filter(t => t.category === expenseCategory)
         .reduce((acc, t) => acc + t.amount, 0);
     
-    const categoryBudget = categoryBudgetMap[expenseCategory];
+    const categoryBudget = categoryBudgetMap[expenseCategory as "Food" | "Clothes" | "Entertainment"];
     
     if (categoryBudget > 0 && newCategorySpend / categoryBudget > 0.9) {
         toast({
@@ -86,72 +88,90 @@ export default function ExpensesPage() {
         });
     }
 
-
-    // Reset form and close dialog
-    setExpenseName("");
-    setExpenseAmount('');
-    setExpenseCategory("");
+    resetForm();
     setIsDialogOpen(false);
   };
   
+  const resetForm = () => {
+    setExpenseName("");
+    setExpenseAmount('');
+    setExpenseCategory("");
+  }
+  
+  const handleScannedData = (data: ExtractedExpense) => {
+    setExpenseName(data.name);
+    setExpenseAmount(data.amount);
+    setExpenseCategory(data.category);
+    setIsDialogOpen(true);
+  };
+
   const totalExpenseBudget = monthlyPocketMoney * 0.7;
 
   const foodSpent = transactions.filter(t => t.category === "Food").reduce((acc, t) => acc + t.amount, 0);
   const clothesSpent = transactions.filter(t => t.category === "Clothes").reduce((acc, t) => acc + t.amount, 0);
   const entertainmentSpent = transactions.filter(t => t.category === "Entertainment").reduce((acc, t) => acc + t.amount, 0);
-  
+  const otherSpent = transactions.filter(t => t.category === "Other").reduce((acc, t) => acc + t.amount, 0);
+
   const categories: Category[] = [
       { name: "Food", icon: Utensils, budget: totalExpenseBudget * 0.5, spent: foodSpent },
       { name: "Clothes", icon: Shirt, budget: totalExpenseBudget * 0.3, spent: clothesSpent },
       { name: "Entertainment", icon: Clapperboard, budget: totalExpenseBudget * 0.2, spent: entertainmentSpent },
+      { name: "Other", icon: FileScan, budget: otherSpent, spent: otherSpent },
   ];
 
   const totalSpent = categories.reduce((acc, curr) => acc + curr.spent, 0);
 
   return (
     <AppLayout>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold font-headline">Expense Tracker</h1>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>Add Expense</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add a New Expense</DialogTitle>
-              <DialogDescription>
-                Track your spending to stay on budget.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Expense Name</Label>
-                <Input id="name" placeholder="e.g., Coffee" value={expenseName} onChange={e => setExpenseName(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="amount">Amount (₹)</Label>
-                <Input id="amount" type="number" placeholder="e.g., 150" value={expenseAmount} onChange={e => setExpenseAmount(e.target.value === '' ? '' : Number(e.target.value))} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
-                 <Select value={expenseCategory} onValueChange={(value) => setExpenseCategory(value as "Food" | "Clothes" | "Entertainment")}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Food">Food</SelectItem>
-                    <SelectItem value="Clothes">Clothes</SelectItem>
-                    <SelectItem value="Entertainment">Entertainment</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-              <Button onClick={handleAddExpense}>Save Expense</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <div className="flex gap-2">
+            <ScanBill onScan={handleScannedData}/>
+            <Dialog open={isDialogOpen} onOpenChange={(open) => {
+                setIsDialogOpen(open);
+                if (!open) resetForm();
+            }}>
+              <DialogTrigger asChild>
+                <Button>Add Expense</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add a New Expense</DialogTitle>
+                  <DialogDescription>
+                    Track your spending to stay on budget.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Expense Name</Label>
+                    <Input id="name" placeholder="e.g., Coffee" value={expenseName} onChange={e => setExpenseName(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="amount">Amount (₹)</Label>
+                    <Input id="amount" type="number" placeholder="e.g., 150" value={expenseAmount} onChange={e => setExpenseAmount(e.target.value === '' ? '' : Number(e.target.value))} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="category">Category</Label>
+                     <Select value={expenseCategory} onValueChange={(value) => setExpenseCategory(value as "Food" | "Clothes" | "Entertainment" | "Other")}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Food">Food</SelectItem>
+                        <SelectItem value="Clothes">Clothes</SelectItem>
+                        <SelectItem value="Entertainment">Entertainment</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                  <Button onClick={handleAddExpense}>Save Expense</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+        </div>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
@@ -172,10 +192,11 @@ export default function ExpensesPage() {
                     <span className="font-medium">{category.name}</span>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">₹{category.spent.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span> / ₹{category.budget.toLocaleString('en-IN', {maximumFractionDigits: 0})}
+                    <span className="font-semibold text-foreground">₹{category.spent.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span> 
+                    { category.name !== "Other" && <span> / ₹{category.budget.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span> }
                     </div>
                 </div>
-                <Progress value={category.budget > 0 ? (category.spent / category.budget) * 100 : 0} className="h-3" />
+                <Progress value={category.name !== "Other" && category.budget > 0 ? (category.spent / category.budget) * 100 : 0} className="h-3" />
                 </div>
             ))}
             </CardContent>
