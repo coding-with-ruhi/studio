@@ -2,34 +2,24 @@
 
 import Link from "next/link";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Menu, PiggyBank, LayoutDashboard, CandlestickChart, ShoppingCart, User, LogOut, Bell } from "lucide-react";
+import { Menu, PiggyBank, LayoutDashboard, CandlestickChart, ShoppingCart, User, Bell } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/investments", label: "Investments", icon: CandlestickChart },
   { href: "/expenses", label: "Expenses", icon: ShoppingCart },
+  { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/profile", label: "Profile", icon: User },
 ];
 
 export function Header() {
     const pathname = usePathname();
-    const smallAvatar = PlaceHolderImages.find(p => p.id === 'student-avatar-small');
     
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:hidden">

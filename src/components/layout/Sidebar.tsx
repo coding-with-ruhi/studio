@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { PiggyBank, LayoutDashboard, CandlestickChart, Bell, User, LogOut, Sun } from "lucide-react";
+import { PiggyBank, LayoutDashboard, CandlestickChart, Bell, User, LogOut, Sun, ShoppingCart } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/investments", label: "Investments", icon: CandlestickChart },
-  { href: "/expenses", label: "Expenses", icon: Bell }, // Changed to Bell to match image nav, assuming it means notifications/expenses
+  { href: "/expenses", label: "Expenses", icon: ShoppingCart },
+  { href: "/notifications", label: "Notifications", icon: Bell },
 ];
 
 export function Sidebar() {
@@ -54,11 +55,16 @@ export function Sidebar() {
                 <Sun className="mr-2 h-4 w-4"/> Light
             </Button>
              <Button variant="ghost" className="justify-start w-full text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" asChild>
-                <Link href="/">
-                    <LogOut className="mr-2 h-4 w-4"/> Logout
+                <Link href="/profile">
+                    <User className="mr-2 h-4 w-4"/> Profile
                 </Link>
             </Button>
          </div>
+         <Button variant="ghost" className="justify-start w-full text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" asChild>
+            <Link href="/">
+                <LogOut className="mr-2 h-4 w-4"/> Logout
+            </Link>
+        </Button>
       </div>
     </aside>
   );

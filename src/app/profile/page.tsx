@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import Link from "next/link";
 
 export default function ProfilePage() {
     const largeAvatar = PlaceHolderImages.find(p => p.id === 'student-avatar-large');
@@ -41,7 +42,12 @@ export default function ProfilePage() {
                 <Label htmlFor="password">New Password</Label>
                 <Input id="password" type="password" placeholder="••••••••" />
             </div>
-            <Button>Update Profile</Button>
+            <div className="flex gap-2">
+              <Button>Update Profile</Button>
+               <Button variant="destructive" asChild>
+                  <Link href="/">Logout</Link>
+              </Button>
+            </div>
         </CardContent>
       </Card>
     </AppLayout>
