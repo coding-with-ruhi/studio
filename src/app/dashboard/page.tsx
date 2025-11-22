@@ -35,8 +35,15 @@ export default function DashboardPage() {
   
   const investmentAllocation = monthlyPocketMoney * 0.3;
   const expenseAllocation = monthlyPocketMoney * 0.7;
-  // Using mock spent amount for now. In a real app this would come from transactions.
-  const spentAmount = 3790;
+
+  // Mock expense data, consistent with expenses page
+  const expenseCategories = [
+      { name: "Food", spent: 800 },
+      { name: "Clothes", spent: 500 },
+      { name: "Entertainment", spent: 800 },
+  ];
+  const spentAmount = expenseCategories.reduce((acc, curr) => acc + curr.spent, 0);
+
   const remainingBudget = expenseAllocation - spentAmount;
 
   return (
@@ -67,8 +74,8 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">₹{spentAmount.toLocaleString('en-IN')}</div>
-             <p className={`text-xs ${spentAmount > expenseAllocation ? 'text-destructive' : 'text-muted-foreground'}`}>
-                {((spentAmount / expenseAllocation) * 100).toFixed(0)}% of expense budget
+             <p className={`text-xs ${expenseAllocation > 0 ? (spentAmount > expenseAllocation ? 'text-destructive' : 'text-muted-foreground') : 'text-muted-foreground'}`}>
+                {expenseAllocation > 0 ? ((spentAmount / expenseAllocation) * 100).toFixed(0) : 0}% of expense budget
             </p>
           </CardContent>
         </Card>
@@ -113,7 +120,7 @@ export default function DashboardPage() {
                     <span className="text-red-200/80">Spent</span>
                     <span className="font-medium text-red-100">₹{spentAmount.toLocaleString('en-IN')}</span>
                 </div>
-                 <Progress value={(spentAmount / expenseAllocation) * 100} className="h-2 bg-red-500/20 [&>div]:bg-red-400" />
+                 <Progress value={expenseAllocation > 0 ? (spentAmount / expenseAllocation) * 100 : 0} className="h-2 bg-red-500/20 [&>div]:bg-red-400" />
                 <div className="flex justify-between items-center text-sm">
                     <span className="text-red-200/80">Remaining</span>
                     <span className={`font-medium ${remainingBudget < 0 ? 'text-destructive-foreground' : 'text-red-100'}`}>
