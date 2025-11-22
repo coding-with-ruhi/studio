@@ -7,17 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { IndianRupee, TrendingUp, TrendingDown, Bell } from "lucide-react";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { IndianRupee, TrendingUp, TrendingDown, ArrowRight, DollarSign, Wallet } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import Link from "next/link";
 
-
-const financialData = [
-  { name: 'Week 1', spent: 400, invested: 150 },
-  { name: 'Week 2', spent: 300, invested: 150 },
-  { name: 'Week 3', spent: 200, invested: 150 },
-  { name: 'Week 4', spent: 500, invested: 150 },
-];
 
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -40,14 +33,19 @@ export default function DashboardPage() {
     setIsModalOpen(false);
   };
   
-  const investedAmount = monthlyPocketMoney * 0.3;
-  const expensesAmount = monthlyPocketMoney * 0.7;
-  const spentAmount = monthlyPocketMoney * 0.4; // Make spent amount dynamic
+  const investmentAllocation = monthlyPocketMoney * 0.3;
+  const expenseAllocation = monthlyPocketMoney * 0.7;
+  // Using mock spent amount for now. In a real app this would come from transactions.
+  const spentAmount = 3790;
+  const remainingBudget = expenseAllocation - spentAmount;
 
   return (
     <AppLayout>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold font-headline">Welcome back, Student!</h1>
+        <div>
+            <h1 className="text-3xl font-bold font-headline">Welcome back, Student!</h1>
+            <p className="text-muted-foreground">Here's your financial overview for this month.</p>
+        </div>
         <Button onClick={() => setIsModalOpen(true)}>Set Monthly Budget</Button>
       </div>
       
@@ -55,91 +53,92 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Pocket Money</CardTitle>
-            <IndianRupee className="h-4 w-4 text-muted-foreground" />
+            <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">₹{monthlyPocketMoney.toLocaleString('en-IN')}</div>
-            <p className="text-xs text-muted-foreground">for this month</p>
+            <p className="text-xs text-muted-foreground">This month's budget</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Amount Spent</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Spent</CardTitle>
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">₹{spentAmount.toLocaleString('en-IN')}</div>
-            <p className="text-xs text-muted-foreground">out of ₹{expensesAmount.toLocaleString('en-IN')} allowed</p>
+             <p className={`text-xs ${spentAmount > expenseAllocation ? 'text-destructive' : 'text-muted-foreground'}`}>
+                {((spentAmount / expenseAllocation) * 100).toFixed(0)}% of expense budget
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Amount Invested</CardTitle>
+            <CardTitle className="text-sm font-medium">For Investment</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{investedAmount.toLocaleString('en-IN')}</div>
-            <p className="text-xs text-muted-foreground">30% of your budget</p>
+            <div className="text-2xl font-bold">₹{investmentAllocation.toLocaleString('en-IN')}</div>
+            <p className="text-xs text-muted-foreground">30% auto-allocated</p>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
-            <CardHeader>
-                <CardTitle>Monthly Overview</CardTitle>
-                <CardDescription>Your spending and investment activity this month.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={financialData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                        <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value}`} />
-                        <Tooltip
-                            cursor={{fill: 'hsl(var(--muted))'}}
-                            contentStyle={{
-                                background: "hsl(var(--card))",
-                                border: "1px solid hsl(var(--border))",
-                                borderRadius: "var(--radius)",
-                            }}
-                        />
-                        <Legend wrapperStyle={{fontSize: "12px"}} />
-                        <Bar dataKey="spent" name="Spent" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="invested" name="Invested" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                </ResponsiveContainer>
-            </CardContent>
-        </Card>
-        <Card className="lg:col-span-3">
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="bg-green-900/20 border-green-500/30">
           <CardHeader>
-            <CardTitle>Notifications & Insights</CardTitle>
+            <CardTitle className="flex items-center justify-between text-green-300">
+                <span className="flex items-center gap-2"><TrendingUp /> Investment (30%)</span>
+                <span className="text-lg font-bold">₹{investmentAllocation.toLocaleString('en-IN')}</span>
+            </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <Alert>
-              <Bell className="h-4 w-4" />
-              <AlertTitle>SIP due soon!</AlertTitle>
-              <AlertDescription>
-                Your next SIP payment for 'Nifty 50 Index Fund' is due in 3 days.
-              </AlertDescription>
-            </Alert>
-             <Alert variant="destructive">
-              <Bell className="h-4 w-4" />
-              <AlertTitle>Entertainment budget near limit!</AlertTitle>
-              <AlertDescription>
-                You've spent 90% of your entertainment budget.
-              </AlertDescription>
-            </Alert>
-            <Alert>
-              <Bell className="h-4 w-4" />
-              <AlertTitle>Financial Tip</AlertTitle>
-              <AlertDescription>
-                Consider setting up a recurring investment to build your portfolio consistently.
-              </AlertDescription>
-            </Alert>
+          <CardContent>
+            <p className="text-green-200/80 mb-4">
+              Your investment allocation is ready. Explore mutual funds and SIPs in the Investment tab.
+            </p>
+            <Button variant="ghost" className="text-green-300 hover:bg-green-900/50 hover:text-green-200" asChild>
+                <Link href="/investments">Ready to Invest <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
           </CardContent>
         </Card>
+        <Card className="bg-red-900/20 border-red-500/30">
+             <CardHeader>
+                <CardTitle className="flex items-center justify-between text-red-300">
+                    <span className="flex items-center gap-2"><DollarSign /> Expenses (70%)</span>
+                    <span className="text-lg font-bold">₹{expenseAllocation.toLocaleString('en-IN')}</span>
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+                <div className="flex justify-between items-center text-sm">
+                    <span className="text-red-200/80">Spent</span>
+                    <span className="font-medium text-red-100">₹{spentAmount.toLocaleString('en-IN')}</span>
+                </div>
+                 <Progress value={(spentAmount / expenseAllocation) * 100} className="h-2 bg-red-500/20 [&>div]:bg-red-400" />
+                <div className="flex justify-between items-center text-sm">
+                    <span className="text-red-200/80">Remaining</span>
+                    <span className={`font-medium ${remainingBudget < 0 ? 'text-destructive-foreground' : 'text-red-100'}`}>
+                        ₹{remainingBudget.toLocaleString('en-IN')}
+                    </span>
+                </div>
+            </CardContent>
+        </Card>
       </div>
+
+       <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Expense Categories</CardTitle>
+            <CardDescription>Track your spending across different categories</CardDescription>
+          </div>
+          <Button asChild>
+            <Link href="/expenses">+ Add Expense</Link>
+          </Button>
+        </CardHeader>
+        <CardContent>
+           <p className="text-sm text-muted-foreground">Expense category breakdown will be shown here.</p>
+        </CardContent>
+      </Card>
+
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="sm:max-w-[425px]">

@@ -43,38 +43,38 @@ body {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 0 0% 20%; /* Dark charcoal #333333 */
-    --foreground: 0 0% 98%; /* Light text */
-    --card: 0 0% 24%; /* Slightly lighter than background */
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 24%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 240 67% 94%; /* Soft lavender #E6E6FA */
-    --primary-foreground: 0 0% 15%; /* Dark text for on-primary */
-    --secondary: 37 56% 72%; /* Pale gold #E6BE8A */
-    --secondary-foreground: 0 0% 15%; /* Dark text for on-secondary */
-    --muted: 0 0% 28%;
-    --muted-foreground: 0 0% 65%;
-    --accent: 37 56% 72%; /* Pale gold #E6BE8A */
-    --accent-foreground: 0 0% 15%; /* Dark text for on-accent */
-    --destructive: 0 62.8% 50.6%;
+    --background: 224 71% 4%; /* #010816 - Very dark blue */
+    --foreground: 210 40% 98%; /* Almost white */
+    --card: 224 71% 9%; /* #071026 - Darker card background */
+    --card-foreground: 210 40% 98%;
+    --popover: 224 71% 4%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 158 79% 51%; /* #29d393 - Bright green accent */
+    --primary-foreground: 224 71% 4%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 210 40% 9.8%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 30%;
-    --input: 0 0% 30%;
-    --ring: 240 67% 94%; /* Soft lavender for focus rings */
-    --chart-1: 240 67% 94%; /* Lavender */
-    --chart-2: 37 56% 72%; /* Gold */
-    --chart-3: 200 50% 60%; /* A light blue */
-    --chart-4: 300 50% 70%; /* A light purple */
-    --chart-5: 150 50% 65%; /* A light green */
-    --sidebar-background: 0 0% 15%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --chart-1: 158 79% 51%;
+    --chart-2: 0 72% 51%;
+    --chart-3: 212 80% 50%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --sidebar-background: 260 60% 8%; /* #140A23 Dark purple */
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 240 67% 94%;
-    --sidebar-primary-foreground: 0 0% 15%;
-    --sidebar-accent: 0 0% 25%;
+    --sidebar-primary: 260 80% 80%; /* Lighter purple for active item text */
+    --sidebar-primary-foreground: 260 60% 8%;
+    --sidebar-accent: 260 70% 15%; /* Purple for active/hover background */
     --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 30%;
-    --sidebar-ring: 240 67% 94%;
+    --sidebar-border: 260 60% 12%;
+    --sidebar-ring: 260 80% 80%;
   }
 }
 
