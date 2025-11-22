@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 
 // Define interfaces for our data structures
 interface Transaction {
@@ -29,23 +30,19 @@ interface Category {
 }
 
 
-const initialTransactions: Transaction[] = [
-    { id: 1, name: "Zomato Order", category: "Food", amount: 250, date: "Today, 2:45 PM" },
-    { id: 2, name: "Movie Tickets", category: "Entertainment", amount: 600, date: "Yesterday, 8:00 PM" },
-    { id: 3, name: "H&M T-Shirt", category: "Clothes", amount: 500, date: "3 days ago" },
-    { id: 4, name: "College Canteen", category: "Food", amount: 120, date: "4 days ago" },
-];
+const initialTransactions: Transaction[] = [];
 
 
 export default function ExpensesPage() {
   const [monthlyPocketMoney, setMonthlyPocketMoney] = useState(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { toast } = useToast();
 
   // Form state
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState<number | ''>('');
-  const [expenseCategory, setExpenseCategory] = useState<string>("");
+  const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "">("");
 
   useEffect(() => {
     const storedPocketMoney = Number(localStorage.getItem('monthlyPocketMoney') || '0');
@@ -61,7 +58,7 @@ export default function ExpensesPage() {
 
   useEffect(() => {
     // Persist transactions to localStorage whenever they change
-    if(transactions.length > 0) {
+    if(transactions.length > 0 || localStorage.getItem('transactions')) {
       localStorage.setItem('transactions', JSON.stringify(transactions));
     }
   }, [transactions]);
@@ -69,7 +66,11 @@ export default function ExpensesPage() {
 
   const handleAddExpense = () => {
     if (!expenseName || !expenseAmount || !expenseCategory) {
-      alert("Please fill out all fields.");
+      toast({
+        title: "Missing Fields",
+        description: "Please fill out all expense details.",
+        variant: "destructive",
+      });
       return;
     }
     
@@ -77,11 +78,35 @@ export default function ExpensesPage() {
       id: Date.now(),
       name: expenseName,
       amount: Number(expenseAmount),
-      category: expenseCategory as "Food" | "Clothes" | "Entertainment",
+      category: expenseCategory,
       date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
     };
 
-    setTransactions(prev => [newTransaction, ...prev]);
+    const updatedTransactions = [newTransaction, ...transactions];
+    setTransactions(updatedTransactions);
+    
+    // Check budget after adding expense
+    const totalExpenseBudget = (Number(localStorage.getItem('monthlyPocketMoney') || '0')) * 0.7;
+    const categoryBudgetMap = {
+        "Food": totalExpenseBudget * 0.5,
+        "Clothes": totalExpenseBudget * 0.3,
+        "Entertainment": totalExpenseBudget * 0.2,
+    };
+
+    const newCategorySpend = updatedTransactions
+        .filter(t => t.category === expenseCategory)
+        .reduce((acc, t) => acc + t.amount, 0);
+    
+    const categoryBudget = categoryBudgetMap[expenseCategory];
+    
+    if (categoryBudget > 0 && newCategorySpend / categoryBudget > 0.9) {
+        toast({
+            title: `Budget Alert: ${expenseCategory}`,
+            description: `You've used over 90% of your ${expenseCategory.toLowerCase()} budget for this month!`,
+            variant: "destructive",
+        });
+    }
+
 
     // Reset form and close dialog
     setExpenseName("");
@@ -130,7 +155,7 @@ export default function ExpensesPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
-                 <Select value={expenseCategory} onValueChange={setExpenseCategory}>
+                 <Select value={expenseCategory} onValueChange={(value) => setExpenseCategory(value as "Food" | "Clothes" | "Entertainment")}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
@@ -184,19 +209,23 @@ export default function ExpensesPage() {
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                  {transactions.slice(0, 4).map(transaction => {
-                    const CategoryIcon = categories.find(c => c.name === transaction.category)?.icon || Utensils;
-                    return (
-                      <div key={transaction.id} className="flex items-center">
-                          <div className="p-3 bg-muted rounded-full mr-4"><CategoryIcon className="w-5 h-5"/></div>
-                          <div className="flex-1">
-                              <p className="font-medium">{transaction.name}</p>
-                              <p className="text-sm text-muted-foreground">{transaction.date}</p>
-                          </div>
-                          <div className="font-medium">- ₹{transaction.amount.toLocaleString('en-IN')}</div>
-                      </div>
-                    )
-                  })}
+                  {transactions.length > 0 ? (
+                    transactions.slice(0, 4).map(transaction => {
+                      const CategoryIcon = categories.find(c => c.name === transaction.category)?.icon || Utensils;
+                      return (
+                        <div key={transaction.id} className="flex items-center">
+                            <div className="p-3 bg-muted rounded-full mr-4"><CategoryIcon className="w-5 h-5"/></div>
+                            <div className="flex-1">
+                                <p className="font-medium">{transaction.name}</p>
+                                <p className="text-sm text-muted-foreground">{transaction.date}</p>
+                            </div>
+                            <div className="font-medium">- ₹{transaction.amount.toLocaleString('en-IN')}</div>
+                        </div>
+                      )
+                    })
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center pt-8">No transactions yet. Add one to get started!</p>
+                  )}
                 </div>
             </CardContent>
         </Card>
