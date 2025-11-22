@@ -6,7 +6,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Utensils, Shirt, Clapperboard, FileScan } from "lucide-react";
+import { Utensils, Shirt, Clapperboard } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,13 +21,13 @@ import { ScanBill } from "@/components/expenses/ScanBill";
 interface Transaction {
   id: number;
   name: string;
-  category: "Food" | "Clothes" | "Entertainment" | "Other";
+  category: "Food" | "Clothes" | "Entertainment";
   amount: number;
   date: string;
 }
 
 interface Category {
-  name: "Food" | "Clothes" | "Entertainment" | "Other";
+  name: "Food" | "Clothes" | "Entertainment";
   icon: React.ElementType;
   budget: number;
   spent: number;
@@ -42,7 +42,7 @@ export default function ExpensesPage() {
   // Form state
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState<number | ''>('');
-  const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "Other" | "">("");
+  const [expenseCategory, setExpenseCategory] = useState<"Food" | "Clothes" | "Entertainment" | "">("");
 
 
   const handleAddExpense = () => {
@@ -59,7 +59,7 @@ export default function ExpensesPage() {
       id: Date.now(),
       name: expenseName,
       amount: Number(expenseAmount),
-      category: expenseCategory as "Food" | "Clothes" | "Entertainment" | "Other",
+      category: expenseCategory as "Food" | "Clothes" | "Entertainment",
       date: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
     };
 
@@ -71,7 +71,6 @@ export default function ExpensesPage() {
         "Food": totalExpenseBudget * 0.5,
         "Clothes": totalExpenseBudget * 0.3,
         "Entertainment": totalExpenseBudget * 0.2,
-        "Other": 0, // No specific budget for "Other"
     };
 
     const newCategorySpend = updatedTransactions
@@ -110,13 +109,11 @@ export default function ExpensesPage() {
   const foodSpent = transactions.filter(t => t.category === "Food").reduce((acc, t) => acc + t.amount, 0);
   const clothesSpent = transactions.filter(t => t.category === "Clothes").reduce((acc, t) => acc + t.amount, 0);
   const entertainmentSpent = transactions.filter(t => t.category === "Entertainment").reduce((acc, t) => acc + t.amount, 0);
-  const otherSpent = transactions.filter(t => t.category === "Other").reduce((acc, t) => acc + t.amount, 0);
-
+  
   const categories: Category[] = [
       { name: "Food", icon: Utensils, budget: totalExpenseBudget * 0.5, spent: foodSpent },
       { name: "Clothes", icon: Shirt, budget: totalExpenseBudget * 0.3, spent: clothesSpent },
       { name: "Entertainment", icon: Clapperboard, budget: totalExpenseBudget * 0.2, spent: entertainmentSpent },
-      { name: "Other", icon: FileScan, budget: otherSpent, spent: otherSpent },
   ];
 
   const totalSpent = categories.reduce((acc, curr) => acc + curr.spent, 0);
@@ -152,7 +149,7 @@ export default function ExpensesPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="category">Category</Label>
-                     <Select value={expenseCategory} onValueChange={(value) => setExpenseCategory(value as "Food" | "Clothes" | "Entertainment" | "Other")}>
+                     <Select value={expenseCategory} onValueChange={(value) => setExpenseCategory(value as "Food" | "Clothes" | "Entertainment")}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a category" />
                       </SelectTrigger>
@@ -160,7 +157,6 @@ export default function ExpensesPage() {
                         <SelectItem value="Food">Food</SelectItem>
                         <SelectItem value="Clothes">Clothes</SelectItem>
                         <SelectItem value="Entertainment">Entertainment</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -193,10 +189,10 @@ export default function ExpensesPage() {
                     </div>
                     <div className="text-sm text-muted-foreground">
                     <span className="font-semibold text-foreground">₹{category.spent.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span> 
-                    { category.name !== "Other" && <span> / ₹{category.budget.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span> }
+                    <span> / ₹{category.budget.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
                     </div>
                 </div>
-                <Progress value={category.name !== "Other" && category.budget > 0 ? (category.spent / category.budget) * 100 : 0} className="h-3" />
+                <Progress value={category.budget > 0 ? (category.spent / category.budget) * 100 : 0} className="h-3" />
                 </div>
             ))}
             </CardContent>

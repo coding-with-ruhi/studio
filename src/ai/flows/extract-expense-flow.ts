@@ -24,8 +24,8 @@ const ExtractExpenseOutputSchema = z.object({
   name: z.string().describe("The name of the expense (e.g., 'Coffee', 'Lunch', 'T-Shirt'). If it's a store, use the store name."),
   amount: z.number().describe('The total amount of the expense.'),
   category: z
-    .enum(['Food', 'Clothes', 'Entertainment', 'Other'])
-    .describe('The most likely category for this expense. Use "Other" if uncertain.'),
+    .enum(['Food', 'Clothes', 'Entertainment'])
+    .describe('The most likely category for this expense.'),
 });
 export type ExtractExpenseOutput = z.infer<typeof ExtractExpenseOutputSchema>;
 
@@ -41,9 +41,9 @@ const extractExpensePrompt = ai.definePrompt({
   output: {schema: ExtractExpenseOutputSchema},
   prompt: `You are an expert expense tracker. Analyze the following receipt image and extract the key details.
 
-Your task is to identify the most likely item purchased or the store name to use as the expense 'name'. Then, find the final total amount for the 'amount'. Finally, categorize the expense into one of the following categories: 'Food', 'Clothes', 'Entertainment', or 'Other'.
+Your task is to identify the most likely item purchased or the store name to use as the expense 'name'. Then, find the final total amount for the 'amount'. Finally, categorize the expense into one of the following categories: 'Food', 'Clothes', or 'Entertainment'.
 
-If it's a grocery store or restaurant, categorize it as 'Food'. If it's a clothing store, categorize it as 'Clothes'. If it's for movies, concerts, or similar activities, categorize it as 'Entertainment'. If you cannot determine a clear category, use 'Other'.
+If it's a grocery store or restaurant, categorize it as 'Food'. If it's a clothing store, categorize it as 'Clothes'. If it's for movies, concerts, or similar activities, categorize it as 'Entertainment'.
 
 Receipt Image: {{media url=imageDataUri}}`,
 });
