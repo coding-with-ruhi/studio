@@ -38,6 +38,8 @@ export function CryptoAdvisor() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       hasWallet: undefined,
+      monthlyBudget: undefined,
+      riskTolerance: undefined,
       interests: "",
     },
   });
@@ -121,7 +123,7 @@ export function CryptoAdvisor() {
                   <FormItem>
                     <FormLabel>Monthly Budget for Investing (Optional)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g., 500" {...field} />
+                      <Input type="number" placeholder="e.g., 500" {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
