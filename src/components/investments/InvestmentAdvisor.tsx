@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Loader2, Sparkles, Building2, Landmark } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { usePersistentState } from "@/hooks/usePersistentState";
+import { useFinance } from "@/hooks/useFinance";
 
 const formSchema = z.object({
   riskAppetite: z.enum(['low', 'medium', 'high'], {required_error: "Please select your risk appetite."}),
@@ -23,7 +23,7 @@ const formSchema = z.object({
 export function InvestmentAdvisor() {
   const [recommendations, setRecommendations] = useState<InvestmentRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [monthlyPocketMoney] = usePersistentState('monthlyPocketMoney', 0);
+  const { monthlyPocketMoney, investmentAllocation } = useFinance();
   const { toast } = useToast();
   
   const form = useForm<z.infer<typeof formSchema>>({
@@ -40,7 +40,7 @@ export function InvestmentAdvisor() {
 
     const input = {
         monthlyPocketMoney: monthlyPocketMoney,
-        amountInvestedThisMonth: monthlyPocketMoney * 0.3, // Example calculation
+        amountInvestedThisMonth: investmentAllocation, 
         riskAppetite: values.riskAppetite,
         investmentPreferences: values.investmentPreferences || undefined,
     };
