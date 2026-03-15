@@ -80,7 +80,6 @@ Your task is to generate a personalized "Beginner Crypto Pathway". Respond ONLY 
 `,
 });
 
-
 const beginnerCryptoPathwayFlow = ai.defineFlow(
   {
     name: 'beginnerCryptoPathwayFlow',

@@ -13,15 +13,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PiggyBank } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock login logic
     router.push("/dashboard");
   };
+
+  if (!mounted) return null;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
@@ -47,13 +54,14 @@ export default function LoginPage() {
                   type="email"
                   placeholder="student@example.com"
                   required
+                  suppressHydrationWarning
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
+                <Input id="password" type="password" required suppressHydrationWarning />
               </div>
-              <Button type="submit" className="w-full font-semibold">
+              <Button type="submit" className="w-full font-semibold" suppressHydrationWarning>
                 Login
               </Button>
             </form>

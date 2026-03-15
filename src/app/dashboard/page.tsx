@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -24,40 +23,38 @@ interface Transaction {
 export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pocketMoneyInput, setPocketMoneyInput] = useState(0);
+  const [mounted, setMounted] = useState(false);
   
   const [monthlyPocketMoney, setMonthlyPocketMoney] = usePersistentState('monthlyPocketMoney', 0);
   const [transactions, setTransactions] = usePersistentState<Transaction[]>('transactions', []);
 
   useEffect(() => {
-    // This effect should only run on the client after hydration
-    const timer = setTimeout(() => {
-        const hasSetPocketMoney = localStorage.getItem('hasSetPocketMoney');
-        if (!hasSetPocketMoney) {
-          setIsModalOpen(true);
-        }
-    }, 0);
-    return () => clearTimeout(timer);
+    setMounted(true);
+    const hasSetPocketMoney = localStorage.getItem('hasSetPocketMoney');
+    if (!hasSetPocketMoney) {
+      setIsModalOpen(true);
+    }
   }, []);
 
-
   useEffect(() => {
-    // Sync input field with state whenever it changes
     setPocketMoneyInput(monthlyPocketMoney);
   }, [monthlyPocketMoney]);
 
   const handleSavePocketMoney = () => {
     setMonthlyPocketMoney(pocketMoneyInput);
-    // Mark that the user has set the pocket money at least once
     localStorage.setItem('hasSetPocketMoney', 'true'); 
     setIsModalOpen(false);
   };
   
   const investmentAllocation = monthlyPocketMoney * 0.3;
   const expenseAllocation = monthlyPocketMoney * 0.7;
-
   const spentAmount = transactions.reduce((acc, curr) => acc + curr.amount, 0);
-
   const remainingBudget = expenseAllocation - spentAmount;
+
+  const formatCurrency = (val: number) => {
+    if (!mounted) return `₹${val.toFixed(0)}`;
+    return val.toLocaleString('en-IN', { maximumFractionDigits: 0, style: 'currency', currency: 'INR' }).replace('.00', '');
+  };
 
   return (
     <AppLayout>
@@ -76,7 +73,7 @@ export default function DashboardPage() {
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{monthlyPocketMoney.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+            <div className="text-2xl font-bold">{formatCurrency(monthlyPocketMoney)}</div>
             <p className="text-xs text-muted-foreground">This month's total budget</p>
           </CardContent>
         </Card>
@@ -86,7 +83,7 @@ export default function DashboardPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{expenseAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+            <div className="text-2xl font-bold">{formatCurrency(expenseAllocation)}</div>
              <p className="text-xs text-muted-foreground">70% of your total budget</p>
           </CardContent>
         </Card>
@@ -96,7 +93,7 @@ export default function DashboardPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{investmentAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
+            <div className="text-2xl font-bold">{formatCurrency(investmentAllocation)}</div>
             <p className="text-xs text-muted-foreground">30% auto-allocated</p>
           </CardContent>
         </Card>
@@ -107,15 +104,15 @@ export default function DashboardPage() {
             <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                     <span className="flex items-center gap-2"><TrendingDown /> Expense Tracker</span>
-                    <span className="text-lg font-bold text-muted-foreground">Budget: ₹{expenseAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
+                    <span className="text-lg font-bold text-muted-foreground">Budget: {formatCurrency(expenseAllocation)}</span>
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="space-y-2">
                     <Progress value={expenseAllocation > 0 ? (spentAmount / expenseAllocation) * 100 : 0} className="h-3" />
                     <div className="flex justify-between items-center text-sm font-medium">
-                        <span className="text-muted-foreground">Spent: <span className="text-foreground">₹{spentAmount.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></span>
-                        <span className={`text-muted-foreground ${remainingBudget < 0 ? 'text-destructive' : ''}`}>Remaining: <span className="text-foreground">₹{remainingBudget.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></span>
+                        <span className="text-muted-foreground">Spent: <span className="text-foreground">{formatCurrency(spentAmount)}</span></span>
+                        <span className={`text-muted-foreground ${remainingBudget < 0 ? 'text-destructive' : ''}`}>Remaining: <span className="text-foreground">{formatCurrency(remainingBudget)}</span></span>
                     </div>
                 </div>
                  <Button variant="outline" className="w-full" asChild>
@@ -127,7 +124,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
                 <span className="flex items-center gap-2"><TrendingUp /> Investment Zone</span>
-                 <span className="text-lg font-bold text-muted-foreground">Pot: ₹{investmentAllocation.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span>
+                 <span className="text-lg font-bold text-muted-foreground">Pot: {formatCurrency(investmentAllocation)}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -160,7 +157,7 @@ export default function DashboardPage() {
                     <p className="font-medium">{t.name}</p>
                     <p className="text-sm text-muted-foreground">{t.category}</p>
                   </div>
-                  <p className="font-medium text-lg">- ₹{t.amount.toLocaleString('en-IN')}</p>
+                  <p className="font-medium text-lg">- {formatCurrency(t.amount)}</p>
                 </div>
               ))}
             </div>
@@ -196,5 +193,4 @@ export default function DashboardPage() {
       </Dialog>
     </AppLayout>
   );
-
-    
+}
