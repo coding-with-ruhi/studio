@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import { z } from "zod";
 import { getBeginnerCryptoPathway } from "@/ai/flows/crypto-recommendations";
 import type { BeginnerCryptoPathwayOutput } from "@/ai/flows/crypto-recommendations";
 
@@ -20,10 +20,7 @@ import { Separator } from "@/components/ui/separator";
 
 const formSchema = z.object({
   hasWallet: z.enum(["yes", "no"], { required_error: "Please tell us if you have a wallet." }),
-  monthlyBudget: z.preprocess(
-    (val) => Number(String(val)),
-    z.number().min(0, "Budget must be a positive number.").optional()
-  ),
+  monthlyBudget: z.coerce.number().min(0).optional(),
   riskTolerance: z.enum(["low", "medium", "high"]).optional(),
   interests: z.string().optional(),
 });
