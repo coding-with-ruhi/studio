@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -37,9 +36,9 @@ export function CryptoAdvisor() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      hasWallet: undefined,
-      monthlyBudget: undefined,
-      riskTolerance: undefined,
+      hasWallet: "no",
+      monthlyBudget: 0,
+      riskTolerance: "low",
       interests: "",
     },
   });
